@@ -87,6 +87,19 @@ export function initReimagine(root = document) {
     releaseObserver();
   };
 
+  // Focus entering an armed section spends the entrance (DACW-816). The CSS `:focus-within` rule already ends the
+  // 24px displacement in the same style resolution as the focus; this makes it stick, so leaving before the observer
+  // fired does not drop the block back down. Once only: after this the section is settled like any other.
+  const onFocusIn = event => {
+    entries.forEach((state, section) => {
+      if (state.phase !== ARMED || !section.contains(event.target)) return;
+      addClass(section, state, CLASS_SETTLED);
+      if (observer) observer.unobserve(state.inner);
+      state.phase = SETTLED;
+    });
+    releaseObserver();
+  };
+
   // Runs at init and whenever either media query changes.
   const sync = () => {
     const animate = canAnimate();
@@ -122,6 +135,10 @@ export function initReimagine(root = document) {
     if (!query || typeof query.addEventListener !== "function") return;
     query.addEventListener("change", sync);
     cleanups.push(() => query.removeEventListener("change", sync));
+  });
+  entries.forEach((state, section) => {
+    section.addEventListener("focusin", onFocusIn);
+    cleanups.push(() => section.removeEventListener("focusin", onFocusIn));
   });
   sync();
 

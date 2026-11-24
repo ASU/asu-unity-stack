@@ -566,6 +566,16 @@ export const EntranceFocusSettles = {
       inner.getBoundingClientRect().top,
       heading.getBoundingClientRect().top,
     ]).toEqual(tops);
+
+    // Review (DACW-816): leaving before the observer ever fired must not drop the block back down 24px. The entrance
+    // is spent once focus has been inside, the same as after it plays.
     cta.blur();
+    await expect(classes(section)).toEqual({ enter: true, settled: true });
+    await expect(getComputedStyle(inner).transform).toBe("none");
+    await new Promise(resolve => {
+      setTimeout(resolve, 300);
+    });
+    await expect(getComputedStyle(inner).transform).toBe("none");
+    await expect(inner.getBoundingClientRect().top).toBe(tops[0]);
   },
 };
