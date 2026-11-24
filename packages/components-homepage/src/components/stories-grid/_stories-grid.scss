@@ -125,17 +125,22 @@ $hp-stories-scrim-rest-scale: 0.5;
   }
 }
 
+// DACW-814: the chip is 12px in the design and never smaller. The shared type unit falls to .875 in short windows (it
+// protects the title at 21px and the subhead at 14px), which made this chip 10.5px; it uses a unit of at least 1px, so
+// its size, padding, line and tracking stay at the design values (12px, 8px, 12px, 2.4px) while the tiles still scale.
 .hp-stories__eyebrow {
+  --hp-stories-chip-u: max(1px, var(--hp-stories-u));
+
   display: inline-block;
   width: max-content;
   margin: 0;
-  padding: calc(8 * var(--hp-stories-u));
+  padding: calc(8 * var(--hp-stories-chip-u));
   background: $uds-color-brand-gold;
   color: $asu-gray-1;
-  font-size: calc(12 * var(--hp-stories-u));
+  font-size: calc(12 * var(--hp-stories-chip-u));
   font-weight: $uds-font-weight-bold;
-  line-height: calc(12 * var(--hp-stories-u));
-  letter-spacing: calc(2.4 * var(--hp-stories-u));
+  line-height: calc(12 * var(--hp-stories-chip-u));
+  letter-spacing: calc(2.4 * var(--hp-stories-chip-u));
   text-transform: uppercase;
 }
 

@@ -1008,6 +1008,12 @@ export const ZoomAndSpacing = {
     await waitFor(() => expect(progressOf(p.grid)).toBe(1));
     // the type unit never falls below the .875 floor: the title stays >= 21px (large text), the subhead >= 14px
     await expect(px(style(c.title).fontSize)).toBeGreaterThanOrEqual(20.99);
+    // DACW-814: the gold ASU news chip is 12px in the design and never drops below it (it fell to 10.5px here), and
+    // keeps its 28px height: 12px line + 2 x 8px padding
+    const chip = style(p.eyebrow);
+    await expect(px(chip.fontSize)).toBeGreaterThanOrEqual(11.99);
+    await expect(px(chip.lineHeight)).toBeGreaterThanOrEqual(11.99);
+    await expect(box(p.eyebrow).height).toBeGreaterThanOrEqual(27.99);
     forceHover(c.element);
     await expect(px(style(c.sub).fontSize)).toBeGreaterThanOrEqual(13.99);
     // WCAG 1.4.12 overrides: a long title grows its card instead of being clipped
