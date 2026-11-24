@@ -274,5 +274,14 @@ $hp-reimagine-enter-duration: 0.6s; // TODO: confirm with design - prototype P:1
     transform: none;
     transition: transform $hp-reimagine-enter-duration $hp-reimagine-enter-ease;
   }
+
+  // DACW-816: focus entering the section ends the displacement at once. Without this, keyboard focus landed on a
+  // button that then slid 24px over 0.6s, so an assistive-technology cursor drawn at focus time ended up below it.
+  // CSS only, so it holds in the same style resolution as the focus itself (no observer, no timer). Scrolling
+  // without focus still plays the entrance.
+  .hp-reimagine--enter:focus-within .hp-reimagine__inner {
+    transform: none;
+    transition: none;
+  }
 }
 // ===== ENTRANCE (removable) end =====

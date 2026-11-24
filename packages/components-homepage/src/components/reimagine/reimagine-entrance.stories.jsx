@@ -530,3 +530,42 @@ export const EntranceCssGate = {
     }
   },
 };
+
+const FOCUS_SETTLE_ID = "hp-reimagine-heading-entrance-focus-settle";
+
+// DACW-816: the armed block sits 24px low and eases up over 0.6s once the observer sees it. Focus moving into the
+// section used to land on a button that then slid 24px, so an assistive-technology cursor drawn at focus time ended up
+// below it. Focus now ends the displacement at once, in the same style resolution (no observer, no timer, no race).
+export const EntranceFocusSettles = {
+  name: "Entrance focus settles",
+  globals: viewport(1440),
+  render: () => <Harness headingId={FOCUS_SETTLE_ID} />,
+  play: async ({ canvasElement }) => {
+    const { section, inner } = await find(canvasElement);
+    await expect(classes(section)).toEqual({ enter: true, settled: false });
+    await expect(getComputedStyle(inner).transform).toBe(DISPLACED);
+
+    // focus without scrolling, so the observer cannot be the thing that settles it
+    const cta = section.querySelector(".hp-reimagine__cta");
+    cta.focus({ preventScroll: true });
+    await expect(document.activeElement).toBe(cta);
+    await expect(getComputedStyle(inner).transform).toBe("none");
+    await expect(getComputedStyle(inner).transitionDuration).toBe("0s");
+
+    // and it stays put: nothing shifts after focus. The heading and the block are measured, not the button,
+    // because the button's own 1.05 grow on focus is a separate effect.
+    const heading = section.querySelector("h2");
+    const tops = [
+      inner.getBoundingClientRect().top,
+      heading.getBoundingClientRect().top,
+    ];
+    await new Promise(resolve => {
+      setTimeout(resolve, 900);
+    });
+    await expect([
+      inner.getBoundingClientRect().top,
+      heading.getBoundingClientRect().top,
+    ]).toEqual(tops);
+    cta.blur();
+  },
+};
