@@ -3,6 +3,7 @@ import React, { useEffect, useRef } from "react";
 import { initStories } from "./stories-grid.js";
 import { innerHtml } from "../inner-html.js";
 
+export { emulateForcedColors } from "../rankings-cards/rankings-cards-helpers.jsx";
 export {
   emulateReducedMotion,
   realKeyboard,

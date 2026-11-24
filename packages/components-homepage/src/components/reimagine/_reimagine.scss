@@ -115,11 +115,23 @@ $hp-reimagine-rule: 1px; // TODO: confirm with design - hairline between rows (P
   }
 }
 
-// The keyboard focus ring is the theme's own (global `a:focus`); nothing here sets a ring. Brand QA: no
-// ring after a mouse click or tap, so it is cancelled for focus that is not :focus-visible.
+// The rows keep the theme's own ring (global `a:focus`). Brand QA: no ring after a mouse click or tap, so it is
+// cancelled for focus that is not :focus-visible.
 .hp-reimagine .hp-reimagine__link:focus:not(:focus-visible),
 .hp-reimagine .hp-reimagine__cta:focus:not(:focus-visible) {
   box-shadow: none !important;
+}
+
+// DACW-813: Learn more has a heavier ring than the rows. The theme's 2px Gray 1 band hugs the button's own 2px maroon
+// border (1.98:1 against it) and reads as a thicker border, so the band is 3px and the white gap stays 2px. Cyan is
+// not used here: #00BAFF is 2.2:1 on white. The transparent outline is the indicator that survives forced colors,
+// where box-shadow is dropped and the theme's `outline: none !important` would leave no ring at all.
+.hp-reimagine .hp-reimagine__cta:focus-visible {
+  outline: 2px solid transparent !important;
+  outline-offset: 2px;
+  box-shadow:
+    0 0 0 2px $uds-color-base-white,
+    0 0 0 5px $asu-gray-1 !important;
 }
 
 .hp-reimagine__link {

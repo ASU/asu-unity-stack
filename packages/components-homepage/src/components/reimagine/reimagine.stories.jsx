@@ -4,6 +4,7 @@ import { expect, userEvent, waitFor } from "storybook/test";
 import {
   AUDIENCES,
   contrastRatio,
+  emulateForcedColors,
   emulateReducedMotion,
   emulateTouchInput,
   forceHover,
@@ -30,6 +31,10 @@ export default {
 
 const THEME_RING =
   "rgb(255, 255, 255) 0px 0px 0px 2px, rgb(25, 25, 25) 0px 0px 0px 4px";
+// DACW-813: Learn more has a heavier ring than the rows: white 2px, then a 3px Gray 1 band, so it reads as a focus
+// ring and not as a second border beside the 2px maroon one (cyan is 2.2:1 on white, so the dark tone stays).
+const CTA_RING =
+  "rgb(255, 255, 255) 0px 0px 0px 2px, rgb(25, 25, 25) 0px 0px 0px 5px";
 const HOVER_TRANSFORM = "matrix(1, 0, 0, 1, 0, 0)";
 const REST_TRANSFORM = "matrix(0.6, 0, 0, 0.6, 0, 0)";
 
@@ -409,10 +414,16 @@ export const FocusVisible = {
       await realKeyboard.press("{Escape}");
       await userEvent.tab();
       await expect(document.activeElement).toBe(p.cta);
-      // Learn more shows the very same ring (the theme's transition settles first)
+      // Learn more has its own heavier ring (the theme's transition settles first)
       await waitFor(() =>
-        expect(getComputedStyle(p.cta).boxShadow).toBe(THEME_RING)
+        expect(getComputedStyle(p.cta).boxShadow).toBe(CTA_RING)
       );
+      // transparent 2px outline, offset 2px: the indicator that survives forced colors
+      const ctaStyle = getComputedStyle(p.cta);
+      await expect(ctaStyle.outlineStyle).toBe("solid");
+      await expect(ctaStyle.outlineWidth).toBe("2px");
+      await expect(ctaStyle.outlineOffset).toBe("2px");
+      await expect(ctaStyle.outlineColor).toBe("rgba(0, 0, 0, 0)");
 
       const background = getComputedStyle(p.section).backgroundColor;
       for (const link of p.links) {
@@ -458,7 +469,7 @@ export const FocusVisible = {
         await userEvent.tab();
         await expect(document.activeElement).toBe(p.cta);
         await waitFor(() =>
-          expect(getComputedStyle(p.cta).boxShadow).toBe(THEME_RING)
+          expect(getComputedStyle(p.cta).boxShadow).toBe(CTA_RING)
         );
       }
     } finally {
@@ -1162,5 +1173,35 @@ export const ReducedMotion = {
     await expect(getComputedStyle(chipOf(p.links[0])).transform).toBe(
       REST_TRANSFORM
     );
+  },
+};
+
+const CTA_FORCED_ID = "hp-reimagine-heading-learn-more-forced-colors";
+
+// DACW-813: the theme drops the focus ring to `outline: none !important` and relies on box-shadow, which forced
+// colors removes. Learn more keeps a transparent 2px outline so a system colour shows there.
+export const LearnMoreForcedColors = {
+  name: "Learn more forced colors",
+  tags: ["!dev"],
+  globals: viewport(1440),
+  render: () => <Page headingId={CTA_FORCED_ID} />,
+  play: async ({ canvasElement }) => {
+    const p = await expectComplete(canvasElement, CTA_FORCED_ID);
+    if (!realPointer.available) return;
+    await realKeyboard.press("{Escape}");
+    await userEvent.tab();
+    await expect(document.activeElement).toBe(p.cta);
+    await expect(p.cta.matches(":focus-visible")).toBe(true);
+    await emulateForcedColors(true);
+    try {
+      await waitFor(() => {
+        const style = getComputedStyle(p.cta);
+        expect(style.outlineStyle).toBe("solid");
+        expect(style.outlineWidth).toBe("2px");
+        expect(style.outlineColor).not.toBe("rgba(0, 0, 0, 0)");
+      });
+    } finally {
+      await emulateForcedColors(false);
+    }
   },
 };

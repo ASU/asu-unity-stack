@@ -188,6 +188,22 @@ $hp-stories-scrim-rest-scale: 0.5;
   transform: none;
 }
 
+// DACW-813: More stories always sits on the Gray 1 lead panel, so it takes the package's dark-surface ring (white 2px,
+// #00BAFF 4px: 7.9:1 against Gray 1), the same as Visit ASU. The theme's ring was white plus Gray 1, whose outer band
+// vanished on this panel. The transparent outline is the indicator that survives forced colors (box-shadow is
+// dropped there and the theme's `outline: none !important` would leave nothing). No ring for a mouse or tap focus.
+.hp-stories .hp-stories__more:focus:not(:focus-visible) {
+  box-shadow: none !important;
+}
+
+.hp-stories .hp-stories__more:focus-visible {
+  outline: 2px solid transparent !important;
+  outline-offset: 2px;
+  box-shadow:
+    var(--hp-focus-inner),
+    var(--hp-focus-outer) !important;
+}
+
 .hp-stories__more-icon {
   flex: none;
   width: 14px;

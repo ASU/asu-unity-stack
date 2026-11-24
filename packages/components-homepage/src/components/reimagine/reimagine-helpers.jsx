@@ -1,6 +1,7 @@
 import { realPointer } from "../video-control/video-control-helpers.jsx";
 
 export { realPointer };
+export { emulateForcedColors } from "../rankings-cards/rankings-cards-helpers.jsx";
 
 // A real (trusted) key press. After a real mouse click Chromium treats script focus as pointer
 // focus (no :focus-visible) until the next trusted key event, so tests that click end with this.

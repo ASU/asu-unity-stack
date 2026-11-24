@@ -9,6 +9,7 @@ import {
   PROMO_ALT,
   SCRIM_REST_START,
   STORIES,
+  emulateForcedColors,
   emulateReducedMotion,
   forceHover,
   maxPhotoGray,
@@ -1363,5 +1364,50 @@ export const ContrastBudget = {
     await expect(requiredRatio(21)).toBe(3);
     await expect(requiredRatio(16, false)).toBe(4.5);
     await expect(requiredRatio(14)).toBe(4.5);
+  },
+};
+
+// DACW-813: keyboard focus on More stories. It sits on the Gray 1 lead panel at every width, so it takes the package's
+// dark-surface ring (white 2px, #00BAFF 4px: 7.9:1 against Gray 1). The transparent outline is the indicator that
+// survives forced colors, where box-shadow is dropped and the theme's `outline: none !important` would leave nothing.
+const DARK_RING =
+  "rgb(255, 255, 255) 0px 0px 0px 2px, rgb(0, 186, 255) 0px 0px 0px 4px";
+
+export const MoreButtonFocusRing = {
+  name: "More button focus ring",
+  tags: ["!dev"],
+  globals: viewport(1440),
+  render: () => <Harness html={storiesHtml()} />,
+  play: async ({ canvasElement }) => {
+    await resizeViewport(1440, 900);
+    const p = parts(canvasElement);
+    try {
+      p.more.focus();
+      await expect(p.more.matches(":focus-visible")).toBe(true);
+      await waitFor(() => expect(style(p.more).boxShadow).toBe(DARK_RING));
+      const s = style(p.more);
+      await expect(s.outlineStyle).toBe("solid");
+      await expect(s.outlineWidth).toBe("2px");
+      await expect(s.outlineOffset).toBe("2px");
+      await expect(s.outlineColor).toBe("rgba(0, 0, 0, 0)");
+
+      if (realPointer.available) {
+        // forced colors drops box-shadow: the outline must become a visible system colour
+        await emulateForcedColors(true);
+        try {
+          await waitFor(() => {
+            const f = style(p.more);
+            expect(f.outlineStyle).toBe("solid");
+            expect(f.outlineWidth).toBe("2px");
+            expect(f.outlineColor).not.toBe("rgba(0, 0, 0, 0)");
+            expect(f.outlineColor).not.toBe("transparent");
+          });
+        } finally {
+          await emulateForcedColors(false);
+        }
+      }
+    } finally {
+      p.more.blur();
+    }
   },
 };
