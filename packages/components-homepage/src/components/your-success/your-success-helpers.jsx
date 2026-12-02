@@ -14,7 +14,6 @@ export {
   realPointer,
   resizeViewport,
 } from "../reimagine/reimagine-helpers.jsx";
-export { emulateForcedColors } from "../rankings-cards/rankings-cards-helpers.jsx";
 
 // Icons: Font Awesome Free 6.7.2 solid (CC BY 4.0, https://fontawesome.com/license/free). The content doc names
 // briefcase, arrow-up-right-dots and award; Figma draws them as the FA6 font at 48px.
@@ -136,30 +135,34 @@ const videoControl = (videoId, row) =>
 const mediaHtml = (row, videoId) => {
   if (row.kind === "photo") {
     const [first, ...rest] = row.caption.lines.map(escape);
-    return `<figure class="hp-success__figure m-0"><img class="hp-success__photo" src="${escape(row.photo)}" alt="${escape(row.alt)}" width="${row.width}" height="${row.height}" loading="lazy" decoding="async"><figcaption class="hp-success__caption"><b>${escape(row.caption.name)}</b> ${[first, ...rest].join("<br>")}</figcaption></figure>`;
+    return `<figure class="hp-success__figure m-0"><img class="hp-success__photo" src="${escape(row.photo)}" alt="${escape(row.alt)}" width="${escape(row.width)}" height="${escape(row.height)}" loading="lazy" decoding="async"><figcaption class="hp-success__caption"><b>${escape(row.caption.name)}</b> ${[first, ...rest].join("<br>")}</figcaption></figure>`;
   }
   const tap = row.auto ? "" : " hp-success__frame--tap";
   return `<div class="hp-success__frame${tap}"><video id="${videoId}" class="hp-success__video" muted playsinline preload="none" poster="${escape(row.poster)}"${row.auto ? " data-auto" : ""} aria-label="${escape(row.label)}" aria-describedby="${videoId}-desc"><source src="${escape(row.video)}" type="video/mp4"></video>${videoControl(videoId, row)}</div>`;
 };
 
 const rowHtml = (row, index, id) => {
-  const videoId = `${id}-${row.key}`;
+  const videoId = `${id}-${escape(row.key)}`; // `id` is escaped by yourSuccessHtml
   const icon = ICONS[row.icon];
+  // an unknown icon name renders no icon (the heading and text stay)
+  const iconHtml = icon ? svg("hp-success__icon", icon.viewBox, icon.d) : "";
   const flip = index % 2 === 1 ? " hp-success__row--flip" : "";
   const description =
     row.kind === "video"
       ? `<p id="${videoId}-desc" class="visually-hidden">${escape(row.description)}</p>`
       : "";
-  return `<li class="hp-success__row${flip}"><div class="hp-success__media hp-bg-host"><span class="hp-network hp-network-${(index % 3) + 1} hp-success__net" aria-hidden="true"></span>${mediaHtml(row, videoId)}</div><div class="hp-success__copy">${svg("hp-success__icon", icon.viewBox, icon.d)}<h3 class="hp-success__title">${row.title.map(escape).join("<br>")}</h3><p class="hp-success__body">${escape(row.body)}</p>${description}</div></li>`;
+  return `<li class="hp-success__row${flip}"><div class="hp-success__media hp-bg-host"><span class="hp-network hp-network-${(index % 3) + 1} hp-success__net" aria-hidden="true"></span>${mediaHtml(row, videoId)}</div><div class="hp-success__copy">${iconHtml}<h3 class="hp-success__title">${row.title.map(escape).join("<br>")}</h3><p class="hp-success__body">${escape(row.body)}</p>${description}</div></li>`;
 };
 
 // Markup contract (design doc section 5): the Stage B parity source. `id` prefixes every id so several copies can
 // share a page; `rows` is the editor's repeater (two or three stories render without code changes).
 export const yourSuccessHtml = ({
-  id = "hp-success",
+  id: rawId = "hp-success",
   rows = SUCCESS_ROWS,
-} = {}) =>
-  `<section class="hp-success bg-white" aria-labelledby="${id}-heading"><div class="hp-success__inner"><div class="hp-success__head"><h2 id="${id}-heading" class="hp-success__heading"><span class="scrib-host">Your success<img class="scrib scrib--success" src="img/scribble-success-v11.svg" alt="" aria-hidden="true"></span> is how <br>we measure ours</h2><p class="hp-success__intro">${escape(INTRO)}</p></div><ul class="hp-success__track list-unstyled" aria-label="Your success stories" tabindex="0">${rows.map((row, i) => rowHtml(row, i, id)).join("")}</ul><div class="hp-success__nav" role="group" aria-label="Your success stories navigation" hidden><button type="button" class="hp-success__nav-btn hp-success__nav-btn--prev is-disabled" aria-disabled="true" tabindex="-1" aria-label="Previous story" ${gaAttributes("previous story")}>${svg("hp-success__nav-icon", "0 0 320 512", CHEVRON_LEFT)}</button><button type="button" class="hp-success__nav-btn hp-success__nav-btn--next" aria-label="Next story" ${gaAttributes("next story")}>${svg("hp-success__nav-icon", "0 0 320 512", CHEVRON_RIGHT)}</button></div></div></section>`;
+} = {}) => {
+  const id = escape(rawId);
+  return `<section class="hp-success bg-white" aria-labelledby="${id}-heading"><div class="hp-success__inner"><div class="hp-success__head"><h2 id="${id}-heading" class="hp-success__heading"><span class="scrib-host">Your success<img class="scrib scrib--success" src="img/scribble-success-v11.svg" alt="" aria-hidden="true"></span> is how <br>we measure ours</h2><p class="hp-success__intro">${escape(INTRO)}</p></div><ul class="hp-success__track list-unstyled" aria-label="Your success stories" tabindex="0">${rows.map((row, i) => rowHtml(row, i, id)).join("")}</ul><div class="hp-success__nav" role="group" aria-label="Your success stories navigation" hidden><button type="button" class="hp-success__nav-btn hp-success__nav-btn--prev is-disabled" aria-disabled="true" tabindex="-1" aria-label="Previous story" ${gaAttributes("previous story")}>${svg("hp-success__nav-icon", "0 0 320 512", CHEVRON_LEFT)}</button><button type="button" class="hp-success__nav-btn hp-success__nav-btn--next" aria-label="Next story" ${gaAttributes("next story")}>${svg("hp-success__nav-icon", "0 0 320 512", CHEVRON_RIGHT)}</button></div></div></section>`;
+};
 
 // Renders the server markup, then (unless `manual`) wires the section and the shared video control. `stub` swaps each
 // video's play()/pause() for the shared silent fake, so tests never fetch media.

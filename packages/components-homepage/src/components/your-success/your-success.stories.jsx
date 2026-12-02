@@ -7,13 +7,13 @@ import {
   INTRO,
   SECTION_HEADING,
   SUCCESS_ROWS,
-  emulateForcedColors,
   emulateReducedMotion,
   realKeyboard,
   realPointer,
   resizeViewport,
   yourSuccessHtml,
 } from "./your-success-helpers.jsx";
+import { walkRules } from "../reimagine/reimagine-helpers.jsx";
 import {
   environment,
   getStub,
@@ -25,7 +25,6 @@ export default {
   beforeEach: () => async () => {
     window.scrollTo({ top: 0, behavior: "instant" });
     await emulateReducedMotion(false);
-    await emulateForcedColors(false);
   },
   parameters: {
     docs: {
@@ -375,6 +374,64 @@ export const Reflow320 = {
   },
 };
 
+export const Zoom200 = {
+  name: "Desktop 1280 at 200% zoom (640px layout)",
+  globals: viewport(393),
+  render: () => <Harness stub html={yourSuccessHtml()} />,
+  play: async ({ canvasElement }) => {
+    // 1280px at 200% zoom lays out at 640 CSS px: the swipe row, no sideways page scroll, every story reachable
+    await resizeViewport(640, 400);
+    const p = parts(canvasElement);
+    await waitFor(() => expect(p.nav.hidden).toBe(false));
+    await expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(
+      document.documentElement.clientWidth
+    );
+    near(box(p.rows[0]).width, 343);
+    await expect(isEnabled(p.next)).toBe(true);
+    await expect(p.heading.scrollWidth).toBeLessThanOrEqual(
+      p.heading.clientWidth
+    );
+  },
+};
+
+export const UnsafeInput = {
+  name: "Markup escapes editor values",
+  globals: viewport(1280),
+  render: () => (
+    <Harness
+      manual
+      html={yourSuccessHtml({
+        id: 'x" onmouseover="alert(1)',
+        rows: [
+          { ...SUCCESS_ROWS[0], key: 'k"><b>', icon: "nope" },
+          { ...SUCCESS_ROWS[2], width: '1" onerror="alert(1)' },
+        ],
+      })}
+    />
+  ),
+  play: async ({ canvasElement }) => {
+    const section = canvasElement.querySelector("section.hp-success");
+    // no attribute was injected and no element was created from the values
+    [section, ...section.querySelectorAll("*")].forEach(element => {
+      expect(element.hasAttribute("onmouseover")).toBe(false);
+      expect(element.hasAttribute("onerror")).toBe(false);
+    });
+    // the hostile key stays a plain id (only the caption's own <b> exists)
+    await expect(section.querySelector("video").id).toBe(
+      'x" onmouseover="alert(1)-k"><b>'
+    );
+    await expect(section.querySelectorAll("b")).toHaveLength(1);
+    await expect(section.getAttribute("aria-labelledby")).toBe(
+      'x" onmouseover="alert(1)-heading'
+    );
+    // the unknown icon renders nothing; both rows keep their heading
+    await expect(section.querySelectorAll(".hp-success__icon")).toHaveLength(1);
+    await expect(section.querySelectorAll(".hp-success__title")).toHaveLength(
+      2
+    );
+  },
+};
+
 // --- desktop (Figma 1024, 1280, 1920) ---
 
 // The desktop rule (design doc section 6) from the content box width W: gap 24 -> 136 and text 320 -> 384 as W goes
@@ -695,6 +752,10 @@ export const FocusRings = {
     await waitFor(() => expect(p.nav.hidden).toBe(false));
     // keyboard focus (a real Tab) shows the package's two-tone ring on the track and the buttons
     if (!realPointer.available) return;
+    // start from the first card whatever an earlier story left: previous disabled, next enabled
+    p.track.scrollLeft = 0;
+    p.track.dispatchEvent(new Event("scroll"));
+    await waitFor(() => expect(isDisabled(p.prev)).toBe(true));
     document.body.focus();
     await realKeyboard.press("{Tab}");
     await expect(document.activeElement).toBe(p.track);
@@ -706,18 +767,31 @@ export const FocusRings = {
   },
 };
 
+// Forced colors drop backgrounds and box-shadow. Emulating it is page-wide and leaks into story files running in
+// parallel, so this checks what survives instead: solid borders on every control, and the section's
+// `@media (forced-colors: active)` rule for the nav buttons.
 export const ForcedColors = {
-  name: "Forced colors",
+  name: "Forced colors (borders and system colours)",
   globals: viewport(393),
   render: () => <Harness stub html={yourSuccessHtml()} />,
   play: async ({ canvasElement }) => {
     await resizeViewport(393, 852);
-    await emulateForcedColors(true);
     const p = parts(canvasElement);
     await waitFor(() => expect(p.nav.hidden).toBe(false));
     [p.prev, p.next, controlOf(p, "outcomes")].forEach(button => {
       expect(style(button).borderTopStyle).toBe("solid");
       expect(parseFloat(style(button).borderTopWidth)).toBeGreaterThan(0);
     });
+    const forced = [];
+    walkRules((rule, conditions) => {
+      if (
+        conditions.some(c => c.includes("forced-colors: active")) &&
+        rule.selectorText.includes(".hp-success__nav-btn")
+      ) {
+        forced.push(rule.style.cssText);
+      }
+    });
+    await expect(forced.join(" ").toLowerCase()).toContain("buttontext");
+    await expect(forced.join(" ").toLowerCase()).toContain("graytext");
   },
 };
