@@ -48,8 +48,9 @@ $hp-stories-scrim-rest-scale: 0.5;
     --hp-stories-reserve: 69px;
   }
 
+  // QA row 60: no bottom padding at 900 and under, so the next section's background meets the grid (the 32px
+  // came from the first phone layout's swipe controls, which no longer exist).
   @media (max-width: $hp-phone-max) {
-    padding-bottom: $uds-size-spacing-4;
     background: var(--hp-stories-page, #{$uds-color-base-white});
   }
 }

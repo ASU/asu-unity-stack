@@ -627,11 +627,12 @@ export const Tablet768 = {
     // the gold promo is row 2, second column
     await near(box(p.cards[4]).top - g.top, cellHeight, 1);
     await near(box(p.cards[4]).left - g.left, cellWidth, 1);
-    // no opening, no gaps, square; the page background is white; 32px under the grid
+    // no opening, no gaps, square; the page background is white; QA row 60: nothing under the grid, so the
+    // next section's background meets it
     await expect(style(p.grid).borderRadius).toBe("0px");
     await near(g.width, width, 1);
     await expect(style(p.section).backgroundColor).toBe(WHITE);
-    await near(px(style(p.section).paddingBottom), 32, 0.5);
+    await near(box(p.section).bottom - box(p.grid).bottom, 0, 0.5);
     // the Figma 768 type: 24/24 heading, no dek, 16/20 titles and no visible subheads (still in the tree)
     await expect(px(style(p.heading).fontSize)).toBe(24);
     await expect(px(style(p.heading).lineHeight)).toBe(24);
@@ -709,9 +710,9 @@ export const Phone393 = {
     const promo = card(p, 4);
     await expect(style(promo.element).backgroundColor).toBe(GOLD);
     await expect(style(promo.img).objectFit).toBe("contain");
-    // white page behind, 32px under the grid, no opening
+    // white page behind, nothing under the grid (QA row 60), no opening
     await expect(style(p.section).backgroundColor).toBe(WHITE);
-    await near(px(style(p.section).paddingBottom), 32, 0.5);
+    await near(box(p.section).bottom - box(p.grid).bottom, 0, 0.5);
     await expect(p.grid.style.getPropertyValue("--hp-stories-progress")).toBe(
       ""
     );

@@ -394,17 +394,25 @@ export const Rotation = {
     await resizeViewport(1440, 900);
     await emulateReducedMotion(true);
     const p = await find(canvasElement);
+    let nextY;
     const expectFront = async i => {
       await expect(frontIndex(p)).toBe(i);
       p.cards.forEach((card, c) =>
         expect(posOf(card)).toBe((c - i + PEOPLE.length) % PEOPLE.length)
       );
+      // QA row 70 (confirmed 2026-11-24): every panel takes room in the shared cell, so the tallest bio sets one
+      // height and the arrows never move; the inactive ones are invisible, inert and hidden from assistive tech
       p.panels.forEach((panel, c) => {
         expect(panel.classList.contains("is-active")).toBe(c === i);
-        expect(style(panel).display).toBe(c === i ? "block" : "none");
+        expect(style(panel).display).toBe("block");
+        expect(style(panel).visibility).toBe(c === i ? "visible" : "hidden");
+        expect(panel.hasAttribute("inert")).toBe(c !== i);
+        expect(panel.getAttribute("aria-hidden")).toBe(c === i ? null : "true");
       });
-      // QA row 70: the controls sit 34px under the active bio, whichever person is in front
-      near(box(p.next).top - box(p.panels[i]).bottom, 34, 1);
+      const tallest = Math.max(...p.panels.map(panel => box(panel).bottom));
+      near(box(p.next).top - tallest, 34, 1);
+      if (nextY === undefined) nextY = box(p.next).top + window.scrollY;
+      near(box(p.next).top + window.scrollY, nextY, 0.5);
       p.captions.forEach((caption, c) =>
         expect(caption.classList.contains("is-active")).toBe(c === i)
       );
@@ -654,7 +662,7 @@ const desktop = async (canvasElement, width) => {
     box(p.stageCol).left + box(p.stageCol).width / 2,
     1
   );
-  // the panels' cell is as tall as the active bio (QA row 70); the controls sit 34px under it
+  // the panels' cell is as tall as the tallest bio (QA row 70); the controls sit 34px under it
   near(
     box(p.next).top -
       box(p.section.querySelector(".hp-faculty__panels")).bottom,
@@ -667,7 +675,7 @@ const desktop = async (canvasElement, width) => {
   return p;
 };
 
-const stacked = async (canvasElement, width, { control, inset, sub, wide }) => {
+const stacked = async (canvasElement, width, { control, inset, sub }) => {
   await resizeViewport(width, 900);
   await emulateReducedMotion(true);
   const p = await find(canvasElement);
@@ -685,13 +693,13 @@ const stacked = async (canvasElement, width, { control, inset, sub, wide }) => {
   await expectText(p);
   await expectControl(p, control, inset);
   near(box(p.captions[0]).top - box(p.stage).bottom, 22, 1);
-  // QA row 59: the caption's left edge is the front card's left edge, at every width
-  near(box(p.captions[0]).left, box(p.cards[0]).left, 1.5);
-  near(
-    box(p.captions[0]).width,
-    wide ? 225 : width - 64 - (box(p.captions[0]).left - box(p.stageCol).left),
-    1
-  );
+  // QA row 59 (Blocker 28, Alysia 2026-11-20): below 1024 the caption is left-aligned with the page content, not
+  // the card; QA row 72 (Zoe): 428.758px wide, never wider than the content
+  const content = box(p.stageCol);
+  const caption = box(p.captions[0]);
+  near(caption.left, content.left, 0.5);
+  near(caption.width, Math.min(428.758, content.width), 1);
+  await expect(caption.right).toBeLessThanOrEqual(content.right + 0.5);
   near(
     box(p.next).top - box(p.panels[0].querySelector(".hp-faculty__bio")).bottom,
     16,
@@ -708,6 +716,15 @@ const stacked = async (canvasElement, width, { control, inset, sub, wide }) => {
   return p;
 };
 
+export const Phone320 = {
+  tags: ["!dev"],
+  globals: viewport(320),
+  render: () => <Harness html={facultyCarouselHtml()} />,
+  play: async ({ canvasElement }) => {
+    await stacked(canvasElement, 320, { control: 32, inset: 16, sub: 256 });
+  },
+};
+
 export const Phone393 = {
   globals: viewport(393),
   render: () => <Harness html={facultyCarouselHtml()} />,
@@ -716,7 +733,6 @@ export const Phone393 = {
       control: 32,
       inset: 16,
       sub: 329,
-      wide: false,
     });
     // arrows and the utility link: the link wraps under the arrows (16px gap)
     near(box(p.all).top - box(p.next).bottom, 16, 1.5);
@@ -735,7 +751,6 @@ export const Tablet768 = {
       control: 48,
       inset: 24,
       sub: 704,
-      wide: true,
     });
     // the utility link sits on the right of the arrows (space between)
     near(box(p.all).right, box(p.textCol).right, 1);
@@ -753,7 +768,6 @@ export const Stacked1023 = {
       control: 48,
       inset: 24,
       sub: 704,
-      wide: true,
     });
     await expect(p.section).toBeDefined();
   },
@@ -858,6 +872,15 @@ export const VideoFrontOnly = {
     p.stubs.slice(1).forEach(stub => stub && expect(stub.calls.play).toBe(0));
     // the front video fades over the still once it plays, and the control shows Pause
     await expect(p.videos[0].classList.contains("is-ready")).toBe(true);
+    // QA row 69: the clips' last pixel column is black, so the video reaches 2px past the card's right edge (the
+    // card clips it) and that column never draws as a line; the left, top and bottom edges stay on the card
+    const card = box(p.cards[0]);
+    const clip = box(p.videos[0]);
+    near(clip.right - card.right, 2, 0.5);
+    near(clip.left, card.left, 0.5);
+    near(clip.top, card.top, 0.5);
+    near(clip.bottom, card.bottom, 0.5);
+    await expect(style(p.cards[0]).overflow).toBe("hidden");
     await expect(p.controls[0].dataset.state).toBe("playing");
     p.videos
       .slice(1)
@@ -1265,8 +1288,12 @@ export const BreakpointCrossing = {
       await resizeViewport(width, 900);
       await expect(state()).toEqual(before);
       await expect(style(p.panels[1]).display).toBe("block");
-      // QA row 70: only the active panel takes room, at both layouts
-      await expect(style(p.panels[0]).display).toBe("none");
+      // QA row 70: stacked, only the active panel takes room; from 1024 every panel does (tallest bio) but the
+      // inactive ones stay invisible and inert
+      const desktop = width >= 1024;
+      await expect(style(p.panels[0]).display).toBe(desktop ? "block" : "none");
+      if (desktop) await expect(style(p.panels[0]).visibility).toBe("hidden");
+      await expect(p.panels[0].hasAttribute("inert")).toBe(true);
     }
   },
 };
