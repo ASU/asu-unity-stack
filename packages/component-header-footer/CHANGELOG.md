@@ -1,3 +1,12 @@
+# [@asu/component-header-footer-v1.7.0](https://github.com/asu/asu-unity-stack/compare/@asu/component-header-footer-v1.6.3...@asu/component-header-footer-v1.7.0) (2026-12-02)
+
+
+### Features
+
+* **component-header-footer:** UDS-2309 - Add Threads and Reddit social icons ([7c1fe5d](https://github.com/asu/asu-unity-stack/commit/7c1fe5dfcbbefa8e90d68514d782dbeea15afdc2))
+* **component-header-footer:** UDS-2309 - Adjust first row left-padding when icons wrap ([76459c1](https://github.com/asu/asu-unity-stack/commit/76459c1f459a778a25b550cd03faa56a18551370))
+* **component-header-footer:** UDS-2309 - Adjust padding for mobile ([d1e5e5c](https://github.com/asu/asu-unity-stack/commit/d1e5e5c35f9cfe7119437fa3501f50b174cc11ba))
+
 # [@asu/component-header-footer-v1.6.3](https://github.com/asu/asu-unity-stack/compare/@asu/component-header-footer-v1.6.2...@asu/component-header-footer-v1.6.3) (2026-11-20)
 
 
