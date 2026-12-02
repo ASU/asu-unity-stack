@@ -165,10 +165,14 @@ const StyledFooter = styled.footer`
 
         @media (max-width: 767.98px) {
           padding: 8px;
+
+          &.first-in-row {
+            padding-left: 0;
+          }
         }
 
-        &:first-child {
-          @media (max-width: 575.98px) {
+        @media (max-width: 575.98px) {
+          &:first-child {
             padding-left: 0;
           }
         }
