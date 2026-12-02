@@ -107,25 +107,6 @@ const Social = ({
           {mediaLinks && (
             <div className="col-md" id="social-media">
               <nav className="nav" aria-label="Social Media" ref={navRef}>
-                {mediaLinks.twitter && (
-                  <a
-                    className="nav-link"
-                    href={mediaLinks.twitter}
-                    data-testid="twitter"
-                    onFocus={() =>
-                      trackGAEvent({
-                        ...DEFAULT_GA_EVENT,
-                        text: "twitter icon",
-                      })
-                    }
-                  >
-                    <FontAwesomeIcon
-                      title="Twitter Social Media Icon"
-                      icon={faSquareXTwitter}
-                      className="social-icon"
-                    />
-                  </a>
-                )}
                 {mediaLinks.instagram && (
                   <a
                     className="nav-link"
@@ -255,6 +236,25 @@ const Social = ({
                     <FontAwesomeIcon
                       title="Reddit Social Media Icon"
                       icon={faSquareReddit}
+                      className="social-icon"
+                    />
+                  </a>
+                )}
+                {mediaLinks.twitter && (
+                  <a
+                    className="nav-link"
+                    href={mediaLinks.twitter}
+                    data-testid="twitter"
+                    onFocus={() =>
+                      trackGAEvent({
+                        ...DEFAULT_GA_EVENT,
+                        text: "twitter icon",
+                      })
+                    }
+                  >
+                    <FontAwesomeIcon
+                      title="Twitter Social Media Icon"
+                      icon={faSquareXTwitter}
                       className="social-icon"
                     />
                   </a>

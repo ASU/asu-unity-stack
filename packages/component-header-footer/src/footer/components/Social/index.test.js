@@ -1,5 +1,5 @@
 // @ts-check
-import { render, cleanup } from "@testing-library/react";
+import { render, cleanup, within } from "@testing-library/react";
 import React from "react";
 
 import { Social } from ".";
@@ -21,6 +21,13 @@ describe("#Social", () => {
 
   it("should define component", () => {
     expect(component).toBeDefined();
+  });
+
+  it("renders Twitter as the last social link", () => {
+    const nav = component.getByRole("navigation", { name: "Social Media" });
+    const links = within(nav).getAllByRole("link");
+
+    expect(links[links.length - 1]).toBe(component.getByTestId("twitter"));
   });
 
   const cases = [
