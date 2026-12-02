@@ -125,6 +125,8 @@ This repository contains multiple packages which are managed and published using
 10. [component-news](./packages/component-news/README.md)
 11. [components-core](./packages/components-core/README.md)
 12. [unity-react-core](./packages/unity-react-core/README.md) *Now includes the component carousel package*
+13. [unity-design-tokens](./packages/unity-design-tokens/README.md) - UDS design tokens (colors, spacing, typography...) as CSS custom properties, SCSS variables and DTCG JSON. No runtime dependencies: use it when you only need the tokens.
+14. [unity-core](./packages/unity-core/README.md) - framework-agnostic web components (Lit) built on the design tokens. Not published yet.
 
 ## Cookie Consent
 

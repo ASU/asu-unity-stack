@@ -1,0 +1,47 @@
+{
+  "name": "@asu/unity-design-tokens",
+  "version": "1.0.0",
+  "type": "module",
+  "description": "ASU Unity Design System design tokens (W3C DTCG), built with Style Dictionary into CSS custom properties and SCSS variables. No runtime dependencies.",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/ASU/asu-unity-stack.git",
+    "directory": "packages/unity-design-tokens"
+  },
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://npm.pkg.github.com"
+  },
+  "exports": {
+    "./tokens.css": "./css/tokens.css",
+    "./tokens.scss": "./scss/_tokens.scss",
+    "./tokens/*.json": "./tokens/*.json",
+    "./package.json": "./package.json"
+  },
+  "style": "./css/tokens.css",
+  "scripts": {
+    "build": "yarn build:tokens",
+    "build:tokens": "node scripts/validate-tokens.mjs && node build-tokens.js",
+    "tokens:validate": "node scripts/validate-tokens.mjs",
+    "tokens:check-figma": "node scripts/check-figma.mjs",
+    "test": "vitest"
+  },
+  "devDependencies": {
+    "fast-glob": "^3.3.0",
+    "sass": "^1.39.2",
+    "semantic-release": "^22",
+    "semantic-release-monorepo": "^8.0.2",
+    "style-dictionary": "^5.0.0",
+    "vitest": "^3.0.0"
+  },
+  "files": [
+    "css/",
+    "scss/",
+    "tokens/",
+    "README.md",
+    "AGENTS.md"
+  ],
+  "volta": {
+    "extends": "../../package.json"
+  }
+}

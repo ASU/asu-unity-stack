@@ -13,8 +13,13 @@ and `CONTRIBUTING.md` and the tool-specific docs linked under
 - Packages under `packages/`:
   - `unity-react-core` — foundational React component library; other packages
     depend on it. **Check here first.**
+  - `unity-design-tokens` — the UDS design tokens (DTCG JSON → `tokens.css` /
+    `tokens.scss` via Style Dictionary). Source of truth for brand values; see
+    its [`AGENTS.md`](packages/unity-design-tokens/AGENTS.md).
   - `unity-bootstrap-theme` — Bootstrap 5-based CSS/SCSS foundation (built with
-    Vite); source of brand tokens and utilities.
+    Vite); brand utilities and classes.
+  - `unity-core` — framework-agnostic web components (Lit) that consume the
+    design tokens as CSS custom properties.
   - `shared` — common hooks, services, types.
   - `app-degree-pages`, `app-rfi`, `app-webdir-ui` — application packages.
   - `component-events`, `component-news`, `component-header-footer` — components
@@ -86,6 +91,7 @@ components; after generating UI, write stories and run `run-story-tests`.
   — component library specifics.
 - [`.kiro/README.md`](.kiro/README.md) — the Stage A adversarial coding pipeline.
 
-> Monorepo note: this repository intentionally uses a single root `AGENTS.md`.
-> Per-package specifics live in each package's own docs and in the instruction
-> files linked above.
+> Monorepo note: this root `AGENTS.md` is the entry point. Per-package specifics
+> live in each package's own docs and in the instruction files linked above; a
+> package adds its own short `AGENTS.md` only when it has rules an agent must
+> follow (currently `packages/unity-design-tokens`).
