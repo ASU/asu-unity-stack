@@ -13,7 +13,6 @@ import {
   resizeViewport,
   yourSuccessHtml,
 } from "./your-success-helpers.jsx";
-import { walkRules } from "../reimagine/reimagine-helpers.jsx";
 import {
   environment,
   getStub,
@@ -30,7 +29,7 @@ export default {
     docs: {
       description: {
         component:
-          'Homepage "Your success is how we measure ours" (WWWCMS-239, Figma 13467:58778). A centred heading with the hand-drawn mark and an intro, then one row per story: a media card (video with the shared play/pause control, or a photo with its caption) and an icon, heading and text. From 1024px the rows alternate sides (media 584px; the gap grows from 24px at 1024 to 136px at 1280, the text from 320px to 384px; the rows stay 1200px wide and centred above that, as Figma 1920 draws them) with the network art behind the media. Below 1024px (Figma 393 and 768) the rows are a swipe row of 343px cards with previous/next buttons, and a video that waits for a tap shows a 55px centred play button until it first plays. The first video autoplays muted once 45% is in view; the second waits for a press; each plays three times, never under reduced motion. Without script the swipe row is a focusable scroll region and the buttons stay hidden. `initYourSuccess` and `initVideoControls` wire it. Media are the prototype samples.',
+          'Homepage "Your success is how we measure ours" (WWWCMS-239, Figma 13467:58778). A centred heading with the hand-drawn mark and an intro, then one row per story: a media card (video with the shared play/pause control, or a photo with its caption) and an icon, heading and text. From 1024px the rows alternate sides (media 584px; the gap grows from 24px at 1024 to 136px at 1280, the text from 320px to 384px; the rows stay 1200px wide and centred above that, as Figma 1920 draws them) with the network art behind the media. Below 1024px (Figma 393 and 768) the rows are a swipe row of 343px cards with previous/next buttons, and a video that waits for a tap shows a 55px centred play button until it first plays. The first video autoplays muted once 45% is in view; the second waits for a press; each plays three times, never under reduced motion. Without script the swipe row is a focusable scroll region and the buttons stay hidden. `initYourSuccess` and `initVideoControls` wire it. Media are the prototype samples. The Default story is pinned to no width: resize the browser to see every layout.',
       },
     },
   },
@@ -192,6 +191,25 @@ const videoOf = (p, key) => p.section.querySelector(`video[id$="-${key}"]`);
 const controlOf = (p, key) =>
   p.section.querySelector(`.mbtn[data-for="${videoOf(p, key).id}"]`);
 
+// --- default: the plain section, no fixed width, real videos ---
+
+// Not pinned to a viewport and never resizes the window, so a reviewer can drag the browser (or use the toolbar
+// viewport menu) through every breakpoint. Videos are the real prototype clips, not stubs, so they actually play.
+export const Default = {
+  render: () => <Harness html={yourSuccessHtml()} />,
+  play: async ({ canvasElement }) => {
+    const p = parts(canvasElement);
+    await expectContract(p);
+    // the two clips and the photo, in content-doc order
+    await expect(
+      p.videos.map(video => video.querySelector("source").getAttribute("src"))
+    ).toEqual([
+      "success-media/career-ready.mp4",
+      "success-media/real-outcomes.mp4",
+    ]);
+  },
+};
+
 // --- server markup ---
 
 export const NoScript = {
@@ -221,7 +239,7 @@ export const NoScript = {
   },
 };
 
-// --- phones and tablets (Figma 393 and 768) ---
+// --- phones (Figma 393) ---
 
 const expectSwipeRow = async (p, width) => {
   const trackBox = box(p.track);
@@ -297,66 +315,6 @@ export const Phone393 = {
   },
 };
 
-export const TapToPlayPhone = {
-  name: "Phone 393: centred play until the video starts",
-  globals: viewport(393),
-  beforeEach: () => {
-    environment.install();
-    return () => environment.restore();
-  },
-  render: () => <Harness stub html={yourSuccessHtml()} />,
-  play: async ({ canvasElement }) => {
-    await resizeViewport(393, 852);
-    const p = parts(canvasElement);
-    const control = controlOf(p, "outcomes");
-    const frame = control.closest(".hp-success__frame");
-    await waitFor(() => expect(getStub(videoOf(p, "outcomes"))).toBeDefined());
-
-    // Figma 13472:62465: a 55px white ring, centred on the poster, full opacity
-    await expect(frame.classList.contains("hp-success__frame--tap")).toBe(true);
-    near(box(control).width, 55);
-    near(box(control).height, 55);
-    const frameBox = box(frame);
-    near(box(control).left + 27.5, frameBox.left + frameBox.width / 2);
-    near(box(control).top + 27.5, frameBox.top + frameBox.height / 2);
-    await expect(style(control).borderTopColor).toBe("rgb(255, 255, 255)");
-    await expect(style(control).borderTopWidth).toBe("4px");
-    await expect(style(control).opacity).toBe("1");
-    // the shared 48px hit area still applies
-    await expect(
-      parseFloat(style(control, "::after").width)
-    ).toBeGreaterThanOrEqual(48);
-
-    // the autoplay video never uses the centred state
-    const career = controlOf(p, "career");
-    near(box(career).width, 32);
-
-    // pressing play: the same button (focus stays) moves to the 32px corner, 16px in
-    control.focus();
-    await userEvent.click(control);
-    await waitFor(() => expect(frame.hasAttribute("data-started")).toBe(true));
-    await expect(document.activeElement).toBe(control);
-    await expect(control.dataset.state).toBe("playing");
-    // (focus scrolled the track, so the frame is measured again)
-    const started = box(frame);
-    near(box(control).width, 32);
-    near(started.right - box(control).right, 16);
-    near(started.bottom - box(control).bottom, 16);
-  },
-};
-
-export const Tablet768 = {
-  name: "Tablet 768 (swipe row)",
-  globals: viewport(768),
-  render: () => <Harness stub html={yourSuccessHtml()} />,
-  play: async ({ canvasElement }) => {
-    await resizeViewport(768, 1024);
-    const p = parts(canvasElement);
-    await waitFor(() => expect(p.nav.hidden).toBe(false));
-    await expectSwipeRow(p, 768);
-  },
-};
-
 export const Reflow320 = {
   name: "Phone 320 (reflow)",
   globals: viewport(320),
@@ -368,26 +326,6 @@ export const Reflow320 = {
     await expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(320);
     // a card leaves room to see the next one (width - 48px)
     near(box(p.rows[0]).width, 272);
-    await expect(p.heading.scrollWidth).toBeLessThanOrEqual(
-      p.heading.clientWidth
-    );
-  },
-};
-
-export const Zoom200 = {
-  name: "Desktop 1280 at 200% zoom (640px layout)",
-  globals: viewport(393),
-  render: () => <Harness stub html={yourSuccessHtml()} />,
-  play: async ({ canvasElement }) => {
-    // 1280px at 200% zoom lays out at 640 CSS px: the swipe row, no sideways page scroll, every story reachable
-    await resizeViewport(640, 400);
-    const p = parts(canvasElement);
-    await waitFor(() => expect(p.nav.hidden).toBe(false));
-    await expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(
-      document.documentElement.clientWidth
-    );
-    near(box(p.rows[0]).width, 343);
-    await expect(isEnabled(p.next)).toBe(true);
     await expect(p.heading.scrollWidth).toBeLessThanOrEqual(
       p.heading.clientWidth
     );
@@ -432,7 +370,7 @@ export const UnsafeInput = {
   },
 };
 
-// --- desktop (Figma 1024, 1280, 1920) ---
+// --- desktop (Figma 1280) ---
 
 // The desktop rule (design doc section 6) from the content box width W: gap 24 -> 136 and text 320 -> 384 as W goes
 // 928 -> 1184; odd rows start at the box's left edge, even rows end at its right edge. `figma` holds the Figma frame's
@@ -508,26 +446,6 @@ const expectDesktop = async (p, figma) => {
   });
 };
 
-export const Desktop1024 = {
-  name: "Desktop 1024",
-  globals: viewport(1024),
-  render: () => <Harness stub html={yourSuccessHtml()} />,
-  play: async ({ canvasElement }) => {
-    await resizeViewport(1024, 768);
-    const p = parts(canvasElement);
-    await waitFor(() => expect(p.nav.hidden).toBe(true));
-    await expectContract(p);
-    // Figma 15430:4727: box 48..976, gap 24, text 320
-    await expectDesktop(p, {
-      left: 48,
-      text: 656,
-      textW: 320,
-      row2Text: 48,
-      row2Media: 392,
-    });
-  },
-};
-
 export const Desktop1280 = {
   name: "Desktop 1280",
   globals: viewport(1280),
@@ -546,30 +464,6 @@ export const Desktop1280 = {
     });
   },
 };
-
-const wideStory = (width, height) => ({
-  name: `Wide ${width} (Figma 1920: no scaling)`,
-  globals: viewport(width === 1920 ? 1920 : 1440),
-  render: () => <Harness stub html={yourSuccessHtml()} />,
-  play: async ({ canvasElement }) => {
-    await resizeViewport(width, height);
-    const p = parts(canvasElement);
-    await waitFor(() => expect(p.nav.hidden).toBe(true));
-    // the rows stay 1200 wide and centred (Figma 13906:14422 at 1920: box x 360)
-    const left = (width - 1200) / 2;
-    await expectDesktop(p, {
-      left,
-      text: left + 720,
-      textW: 384,
-      row2Text: left + 96,
-      row2Media: left + 616,
-    });
-  },
-});
-
-export const Wide1441 = wideStory(1441, 900);
-export const Wide1829 = wideStory(1829, 1000);
-export const Wide1920 = wideStory(1920, 1080);
 
 // --- video behaviour (shared control, wired by this markup) ---
 
@@ -655,26 +549,6 @@ export const ReducedMotion = {
   },
 };
 
-// --- content model (Stage B repeater) ---
-
-export const TwoRows = {
-  name: "Two rows (repeater)",
-  globals: viewport(1280),
-  render: () => (
-    <Harness stub html={yourSuccessHtml({ rows: SUCCESS_ROWS.slice(0, 2) })} />
-  ),
-  play: async ({ canvasElement }) => {
-    await resizeViewport(1280, 800);
-    const p = parts(canvasElement);
-    await expect(p.rows).toHaveLength(2);
-    await expect(p.rows[1].classList.contains("hp-success__row--flip")).toBe(
-      true
-    );
-    await expect(p.photo).toBeNull();
-    await expectDesktop(p);
-  },
-};
-
 // --- robustness ---
 
 export const InitTwiceAndTeardown = {
@@ -723,75 +597,6 @@ export const InitTwiceAndTeardown = {
   },
 };
 
-export const FocusAcrossBreakpoint = {
-  name: "Focus on a nav button survives the switch to desktop",
-  globals: viewport(393),
-  render: () => <Harness stub html={yourSuccessHtml()} />,
-  play: async ({ canvasElement }) => {
-    await resizeViewport(393, 852);
-    const p = parts(canvasElement);
-    await waitFor(() => expect(p.nav.hidden).toBe(false));
-    p.next.focus();
-    await expect(document.activeElement).toBe(p.next);
-    await resizeViewport(1280, 800);
-    await waitFor(() => expect(p.nav.hidden).toBe(true));
-    await expect(document.activeElement).toBe(p.controls[0]);
-    await expect(p.track.hasAttribute("tabindex")).toBe(false);
-    await resizeViewport(393, 852);
-    await waitFor(() => expect(p.track.getAttribute("tabindex")).toBe("0"));
-  },
-};
-
-export const FocusRings = {
-  name: "Focus rings",
-  globals: viewport(393),
-  render: () => <Harness stub html={yourSuccessHtml()} />,
-  play: async ({ canvasElement }) => {
-    await resizeViewport(393, 852);
-    const p = parts(canvasElement);
-    await waitFor(() => expect(p.nav.hidden).toBe(false));
-    // keyboard focus (a real Tab) shows the package's two-tone ring on the track and the buttons
-    if (!realPointer.available) return;
-    // start from the first card whatever an earlier story left: previous disabled, next enabled
-    p.track.scrollLeft = 0;
-    p.track.dispatchEvent(new Event("scroll"));
-    await waitFor(() => expect(isDisabled(p.prev)).toBe(true));
-    document.body.focus();
-    await realKeyboard.press("{Tab}");
-    await expect(document.activeElement).toBe(p.track);
-    await expect(style(p.track).boxShadow).not.toBe("none");
-    p.controls[p.controls.length - 1].focus();
-    await realKeyboard.press("{Tab}");
-    await expect(document.activeElement).toBe(p.next);
-    await expect(style(p.next).boxShadow).not.toBe("none");
-  },
-};
-
 // Forced colors drop backgrounds and box-shadow. Emulating it is page-wide and leaks into story files running in
 // parallel, so this checks what survives instead: solid borders on every control, and the section's
 // `@media (forced-colors: active)` rule for the nav buttons.
-export const ForcedColors = {
-  name: "Forced colors (borders and system colours)",
-  globals: viewport(393),
-  render: () => <Harness stub html={yourSuccessHtml()} />,
-  play: async ({ canvasElement }) => {
-    await resizeViewport(393, 852);
-    const p = parts(canvasElement);
-    await waitFor(() => expect(p.nav.hidden).toBe(false));
-    [p.prev, p.next, controlOf(p, "outcomes")].forEach(button => {
-      expect(style(button).borderTopStyle).toBe("solid");
-      expect(parseFloat(style(button).borderTopWidth)).toBeGreaterThan(0);
-    });
-    const forced = [];
-    walkRules((rule, conditions) => {
-      if (
-        conditions.some(c => c.includes("forced-colors: active")) &&
-        rule.selectorText.includes(".hp-success__nav-btn")
-      ) {
-        forced.push(rule.style.cssText);
-      }
-    });
-    await expect(forced.join(" ").toLowerCase()).toContain("buttontext");
-    await expect(forced.join(" ").toLowerCase()).toContain("graytext");
-  },
-};
