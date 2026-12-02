@@ -163,6 +163,10 @@ const StyledFooter = styled.footer`
         line-height: 1;
         padding-top: 7px;
 
+        @media (max-width: 767.98px) {
+          padding: 8px;
+        }
+
         &:first-child {
           @media (max-width: 575.98px) {
             padding-left: 0;
