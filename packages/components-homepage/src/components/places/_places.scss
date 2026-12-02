@@ -419,6 +419,11 @@ $hp-places-glass: rgba($asu-gray-1, 0.75);
       grid-area: 2 / 1;
     }
 
+    // QA row 61 (Zoe 2026-11-20): the chevron sits at the right end of every full-width row, closed or open.
+    .hp-places__name {
+      justify-content: space-between;
+    }
+
     // Brand QA (Zoe 2026-11-10): the link underlines sit a little further from the text on mobile and tablet.
     .hp-places__link,
     .hp-places__see-all {

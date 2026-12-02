@@ -420,6 +420,19 @@ const accordionPlay =
     await expect(p.chevrons.every(c => style(c).transform === "none")).toBe(
       true
     );
+    // QA row 61 (Zoe 11/20): the chevron is anchored to the row's right end, clear of the name
+    const chevronAtEnd = i => {
+      const row = box(p.names[i]);
+      const chevron = box(p.chevrons[i]);
+      const label = p.names[i].firstElementChild
+        ? box(p.names[i].firstElementChild)
+        : row;
+      return (
+        Math.abs(row.right - chevron.right) <= 0.5 &&
+        label.right <= chevron.left
+      );
+    };
+    await expect(p.names.every((_, i) => chevronAtEnd(i))).toBe(true);
     // open one: gold rule across the panel, chevron up
     p.names[0].click();
     await expect(p.names[0].getAttribute("aria-expanded")).toBe("true");
@@ -441,6 +454,13 @@ const accordionPlay =
       width
     );
   };
+
+export const Phone320 = {
+  name: "Phone 320",
+  globals: viewport(320),
+  render: () => <Harness html={placesHtml()} />,
+  play: accordionPlay(320),
+};
 
 export const Phone393 = {
   name: "Phone 393",
