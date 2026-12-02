@@ -394,17 +394,25 @@ export const Rotation = {
     await resizeViewport(1440, 900);
     await emulateReducedMotion(true);
     const p = await find(canvasElement);
+    let nextY;
     const expectFront = async i => {
       await expect(frontIndex(p)).toBe(i);
       p.cards.forEach((card, c) =>
         expect(posOf(card)).toBe((c - i + PEOPLE.length) % PEOPLE.length)
       );
+      // QA row 70 (confirmed 2026-11-24): every panel takes room in the shared cell, so the tallest bio sets one
+      // height and the arrows never move; the inactive ones are invisible, inert and hidden from assistive tech
       p.panels.forEach((panel, c) => {
         expect(panel.classList.contains("is-active")).toBe(c === i);
-        expect(style(panel).display).toBe(c === i ? "block" : "none");
+        expect(style(panel).display).toBe("block");
+        expect(style(panel).visibility).toBe(c === i ? "visible" : "hidden");
+        expect(panel.hasAttribute("inert")).toBe(c !== i);
+        expect(panel.getAttribute("aria-hidden")).toBe(c === i ? null : "true");
       });
-      // QA row 70: the controls sit 34px under the active bio, whichever person is in front
-      near(box(p.next).top - box(p.panels[i]).bottom, 34, 1);
+      const tallest = Math.max(...p.panels.map(panel => box(panel).bottom));
+      near(box(p.next).top - tallest, 34, 1);
+      if (nextY === undefined) nextY = box(p.next).top + window.scrollY;
+      near(box(p.next).top + window.scrollY, nextY, 0.5);
       p.captions.forEach((caption, c) =>
         expect(caption.classList.contains("is-active")).toBe(c === i)
       );
@@ -654,7 +662,7 @@ const desktop = async (canvasElement, width) => {
     box(p.stageCol).left + box(p.stageCol).width / 2,
     1
   );
-  // the panels' cell is as tall as the active bio (QA row 70); the controls sit 34px under it
+  // the panels' cell is as tall as the tallest bio (QA row 70); the controls sit 34px under it
   near(
     box(p.next).top -
       box(p.section.querySelector(".hp-faculty__panels")).bottom,
@@ -1271,8 +1279,12 @@ export const BreakpointCrossing = {
       await resizeViewport(width, 900);
       await expect(state()).toEqual(before);
       await expect(style(p.panels[1]).display).toBe("block");
-      // QA row 70: only the active panel takes room, at both layouts
-      await expect(style(p.panels[0]).display).toBe("none");
+      // QA row 70: stacked, only the active panel takes room; from 1024 every panel does (tallest bio) but the
+      // inactive ones stay invisible and inert
+      const desktop = width >= 1024;
+      await expect(style(p.panels[0]).display).toBe(desktop ? "block" : "none");
+      if (desktop) await expect(style(p.panels[0]).visibility).toBe("hidden");
+      await expect(p.panels[0].hasAttribute("inert")).toBe(true);
     }
   },
 };
