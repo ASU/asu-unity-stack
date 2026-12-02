@@ -533,24 +533,14 @@ $hp-faculty-ease: cubic-bezier(0.34, 1.12, 0.44, 1);
     }
   }
 
-  // Captions share one cell, as tall as the tallest; only the active one shows. QA row 59: the caption's left
-  // edge is the front card's left edge at every width. The stage is centred in the column, so the card's left
-  // edge is the column centre plus (card left in the fan - half the fan) * the scale unit.
+  // Captions share one cell, as tall as the tallest; only the active one shows. Below 1024 (QA row 59, Blocker 28,
+  // Alysia 2026-11-20) the caption is left-aligned with the page content, not anchored to the card, and is
+  // 428.758px wide (QA row 72, Zoe), never wider than the content. From 1024 it sits on the front card (below).
   .hp-faculty__captions {
-    --hp-caption-x: calc(
-      50cqw +
-        (var(--hp-front-x) - var(--hp-front-w) / 2 - var(--hp-fan-w) / 2) *
-        var(--hp-u)
-    );
-
     justify-self: start;
-    width: min(225px, calc(100% - var(--hp-caption-x)));
-    margin-left: var(--hp-caption-x);
+    width: min(428.758px, 100%);
+    margin-left: 0;
     gap: 0;
-
-    @media (max-width: 767px) {
-      width: calc(100% - var(--hp-caption-x));
-    }
   }
 
   .hp-faculty__caption {
@@ -616,6 +606,20 @@ $hp-faculty-ease: cubic-bezier(0.34, 1.12, 0.44, 1);
 
   .hp-faculty__inner {
     width: min(100% - 96px, 1200px);
+  }
+
+  // QA row 59 (approved on desktop): from 1024 the caption's left edge is the front card's left edge. The stage is
+  // centred in the column, so the card's left edge is the column centre plus (card left in the fan - half the
+  // fan) * the scale unit. Width stays 225px until Brand confirms the row 72 desktop width (300 / 350px).
+  .hp-faculty.is-enhanced .hp-faculty__captions {
+    --hp-caption-x: calc(
+      50cqw +
+        (var(--hp-front-x) - var(--hp-front-w) / 2 - var(--hp-fan-w) / 2) *
+        var(--hp-u)
+    );
+
+    width: min(225px, calc(100% - var(--hp-caption-x)));
+    margin-left: var(--hp-caption-x);
   }
 
   .hp-faculty__intro {

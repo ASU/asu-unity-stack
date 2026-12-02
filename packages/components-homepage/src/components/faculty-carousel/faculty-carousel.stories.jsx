@@ -667,7 +667,7 @@ const desktop = async (canvasElement, width) => {
   return p;
 };
 
-const stacked = async (canvasElement, width, { control, inset, sub, wide }) => {
+const stacked = async (canvasElement, width, { control, inset, sub }) => {
   await resizeViewport(width, 900);
   await emulateReducedMotion(true);
   const p = await find(canvasElement);
@@ -685,13 +685,13 @@ const stacked = async (canvasElement, width, { control, inset, sub, wide }) => {
   await expectText(p);
   await expectControl(p, control, inset);
   near(box(p.captions[0]).top - box(p.stage).bottom, 22, 1);
-  // QA row 59: the caption's left edge is the front card's left edge, at every width
-  near(box(p.captions[0]).left, box(p.cards[0]).left, 1.5);
-  near(
-    box(p.captions[0]).width,
-    wide ? 225 : width - 64 - (box(p.captions[0]).left - box(p.stageCol).left),
-    1
-  );
+  // QA row 59 (Blocker 28, Alysia 2026-11-20): below 1024 the caption is left-aligned with the page content, not
+  // the card; QA row 72 (Zoe): 428.758px wide, never wider than the content
+  const content = box(p.stageCol);
+  const caption = box(p.captions[0]);
+  near(caption.left, content.left, 0.5);
+  near(caption.width, Math.min(428.758, content.width), 1);
+  await expect(caption.right).toBeLessThanOrEqual(content.right + 0.5);
   near(
     box(p.next).top - box(p.panels[0].querySelector(".hp-faculty__bio")).bottom,
     16,
@@ -708,6 +708,15 @@ const stacked = async (canvasElement, width, { control, inset, sub, wide }) => {
   return p;
 };
 
+export const Phone320 = {
+  tags: ["!dev"],
+  globals: viewport(320),
+  render: () => <Harness html={facultyCarouselHtml()} />,
+  play: async ({ canvasElement }) => {
+    await stacked(canvasElement, 320, { control: 32, inset: 16, sub: 256 });
+  },
+};
+
 export const Phone393 = {
   globals: viewport(393),
   render: () => <Harness html={facultyCarouselHtml()} />,
@@ -716,7 +725,6 @@ export const Phone393 = {
       control: 32,
       inset: 16,
       sub: 329,
-      wide: false,
     });
     // arrows and the utility link: the link wraps under the arrows (16px gap)
     near(box(p.all).top - box(p.next).bottom, 16, 1.5);
@@ -735,7 +743,6 @@ export const Tablet768 = {
       control: 48,
       inset: 24,
       sub: 704,
-      wide: true,
     });
     // the utility link sits on the right of the arrows (space between)
     near(box(p.all).right, box(p.textCol).right, 1);
@@ -753,7 +760,6 @@ export const Stacked1023 = {
       control: 48,
       inset: 24,
       sub: 704,
-      wide: true,
     });
     await expect(p.section).toBeDefined();
   },
