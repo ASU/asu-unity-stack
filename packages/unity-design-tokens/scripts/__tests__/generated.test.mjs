@@ -7,8 +7,8 @@ import fg from 'fast-glob';
 import config from '../../style-dictionary.config.js';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '../..');
-const SCSS = readFileSync(join(ROOT, 'src/global/generated/_tokens.scss'), 'utf8');
-const CSS = readFileSync(join(ROOT, 'src/global/tokens.css'), 'utf8');
+const SCSS = readFileSync(join(ROOT, 'scss/_tokens.scss'), 'utf8');
+const CSS = readFileSync(join(ROOT, 'css/tokens.css'), 'utf8');
 
 // Consumers (unity-bootstrap-theme) @import the generated SCSS, so it must compile.
 describe('committed generated outputs', () => {

@@ -1,4 +1,9 @@
 import { test, expect } from '@playwright/test';
+import { createRequire } from 'node:module';
+
+// Served by the Storybook (Vite) dev server through /@fs/, since the tokens
+// live in the @asu/unity-design-tokens package, outside this package's root.
+const TOKENS_CSS = `/@fs${createRequire(import.meta.url).resolve('@asu/unity-design-tokens/tokens.css')}`;
 
 test.describe('uds-button', () => {
   test.beforeEach(async ({ page }) => {
@@ -82,7 +87,7 @@ test.describe('uds-button', () => {
 
   test('has correct colors on dark surface', async ({ page }) => {
     await page.setContent(`
-      <link rel="stylesheet" href="/src/global/tokens.css" />
+      <link rel="stylesheet" href="${TOKENS_CSS}" />
       <script type="module" src="/src/components/button/uds-button.ts"></script>
       <div class="uds-surface-dark" style="background: #191919; padding: 2rem;">
         <uds-button label="Dark Surface" color="default"></uds-button>

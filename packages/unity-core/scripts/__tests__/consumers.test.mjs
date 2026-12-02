@@ -1,7 +1,12 @@
 import { describe, it, expect, beforeAll } from 'vitest';
 import { readFileSync, readdirSync, statSync, existsSync } from 'node:fs';
-import { join, relative } from 'node:path';
-import { ROOT, TOKENS, buildCss } from './helpers.mjs';
+import { join, relative, dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { createRequire } from 'node:module';
+
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
+// The --uds-* custom properties unity-core components may use.
+const TOKENS_CSS = createRequire(import.meta.url).resolve('@asu/unity-design-tokens/tokens.css');
 
 function files(dir, exts) {
   if (!existsSync(dir)) return [];
@@ -14,14 +19,14 @@ function files(dir, exts) {
 
 describe('consumers', () => {
   let declared;
-  beforeAll(async () => {
-    const css = await buildCss(TOKENS);
+  beforeAll(() => {
+    const css = readFileSync(TOKENS_CSS, 'utf8');
     declared = new Set(css.match(/--uds-[a-z0-9-]+(?=:)/g));
   });
 
   it('every consumed --uds-* var is defined', () => {
     const sources = [
-      ...files(join(ROOT, 'src'), ['.ts', '.css']).filter((p) => !p.endsWith(join('global', 'tokens.css'))),
+      ...files(join(ROOT, 'src'), ['.ts', '.css']),
       ...files(join(ROOT, 'examples'), ['.html']),
       ...files(join(ROOT, '.storybook'), ['.ts']),
     ];

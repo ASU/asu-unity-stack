@@ -1,19 +1,30 @@
-# UDS Design Tokens
+# @asu/unity-design-tokens
 
 Source of truth for the Unity Design System tokens, in
 [W3C DTCG](https://design-tokens.github.io/community-group/format/) JSON format
 with an agent-consumable metadata layer. Everything downstream is **generated**
-from these files — never edit the outputs by hand.
+from these files — never edit the outputs by hand. The package has no runtime
+dependencies: install it when you only need the tokens.
 
 ```
-tokens/*.json  (DTCG source, this folder)
+tokens/*.json  (DTCG source)
       │
       ▼  yarn build:tokens  (validates, then Style Dictionary)
-  ├── src/global/tokens.css              --uds-* custom properties (runtime,
-  │                                      Lit/Shadow-DOM theming contract)
-  └── src/global/generated/_tokens.scss  $uds-* variables (compile-time bridge
-                                         for legacy Bootstrap/SCSS consumers)
+  ├── css/tokens.css     --uds-* custom properties (runtime theming contract;
+  │                      used by the @asu/unity-core Lit components)
+  └── scss/_tokens.scss  $uds-* variables (compile-time bridge for
+                         Bootstrap/SCSS consumers such as unity-bootstrap-theme)
 ```
+
+## Use
+
+| You need | Import |
+|---|---|
+| CSS custom properties | `@asu/unity-design-tokens/tokens.css` |
+| SCSS variables | `@asu/unity-design-tokens/tokens.scss` |
+| The DTCG source | `@asu/unity-design-tokens/tokens/<file>.json` |
+
+Style Dictionary is only the build tool; consumers use the generated files.
 
 > **Status.** Token names and values follow the UDS Report (UDS-2274), with
 > production (`unity-bootstrap-theme` on `dev`) as the base, and the UDS
@@ -33,7 +44,7 @@ tokens/*.json  (DTCG source, this folder)
 ## Token contract
 
 Validated by `scripts/validate-tokens.mjs` (formal shape in
-`tokens.schema.json`):
+`tokens/tokens.schema.json`):
 
 - Tokens use DTCG keys: `$value`, `$type`, `$description`. Legacy
   `value`/`type` keys are rejected.
@@ -49,7 +60,7 @@ Validated by `scripts/validate-tokens.mjs` (formal shape in
   semantic token).
 - `$extensions["com.asu.uds"]` fields:
   - `figmaVar` — round-trip link to the Figma variable
-    (`"Collection/Group/Name"`, resolved against `figma/figma-variables.json`).
+    (`"Collection/Group/Name"`, resolved against `tokens/figma/figma-variables.json`).
     Allowed on a token or on a mode group (`{light, dark}`,
     `{desktop, mobile}`, `{desktop, tablet, mobile}`); each leaf is compared
     with its own Figma mode. `tablet` has no Figma mode yet.
@@ -195,7 +206,7 @@ Also deferred:
 
 - `line-height.paragraph` (production: font-size + 8px) is not a single DTCG
   value, so it has no token yet.
-- The Figma snapshot (`figma/figma-variables.json`, 2026-09-21) predates
+- The Figma snapshot (`tokens/figma/figma-variables.json`, 2026-09-21) predates
   Brand's ask 7 update, so `color.text.secondary` (Gray 2) shows as a
   mismatch until the snapshot is refreshed.
 
@@ -209,7 +220,7 @@ ask 10); `line-height.h2` mobile (36px, ask 3);
 
 ## Figma connection
 
-`figma/figma-variables.json` is a vendored snapshot of the Brand team's
+`tokens/figma/figma-variables.json` is a vendored snapshot of the Brand team's
 **UDS Design Kit (web only)** variables (99 variables, 4 collections),
 extracted for the UDS-2275 audit. It gives every `figmaVar` a resolvable
 target and lets `tokens:check-figma` detect drift between code and design

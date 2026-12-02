@@ -1,6 +1,6 @@
 import type { Preview } from "@storybook/web-components";
 import { setCustomElementsManifest } from "@storybook/web-components";
-import "../src/global/tokens.css";
+import "@asu/unity-design-tokens/tokens.css";
 import customElements from "../custom-elements.json";
 
 // Feed the Custom Elements Manifest to Storybook so it auto-generates argTypes,

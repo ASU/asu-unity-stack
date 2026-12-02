@@ -2,10 +2,10 @@
  * Style Dictionary configuration for the ASU Unity Design System.
  *
  * Reads DTCG token JSON from tokens/ and emits:
- *   - src/global/tokens.css          CSS custom properties (--uds-*), the single
- *                                    runtime theming contract for Lit components.
- *   - src/global/generated/_tokens.scss  SCSS variables ($uds-*), the compile-time
- *                                    bridge for legacy Bootstrap/SCSS consumers.
+ *   - css/tokens.css     CSS custom properties (--uds-*), the runtime theming
+ *                        contract (used by the @asu/unity-core Lit components).
+ *   - scss/_tokens.scss  SCSS variables ($uds-*), the compile-time bridge for
+ *                        Bootstrap/SCSS consumers (unity-bootstrap-theme).
  *
  * Both outputs are generated from the same JSON — do not edit them by hand.
  * Run `yarn build:tokens` (validates first, then builds).
@@ -194,7 +194,7 @@ export default {
   platforms: {
     css: {
       transforms: ['name/kebab'],
-      buildPath: 'src/global/',
+      buildPath: 'css/',
       files: [
         {
           destination: 'tokens.css',
@@ -204,7 +204,7 @@ export default {
     },
     scss: {
       transforms: ['name/kebab'],
-      buildPath: 'src/global/generated/',
+      buildPath: 'scss/',
       files: [
         {
           destination: '_tokens.scss',

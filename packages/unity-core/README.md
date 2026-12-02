@@ -36,7 +36,7 @@ aggregated like the other UDS scripts (no `type: module` needed):
 unity-core:
   css:
     theme:
-      dist/tokens.css: {}   # copied from node_modules/@asu/unity-core/dist/tokens.css
+      dist/tokens.css: {}   # copied from node_modules/@asu/unity-design-tokens/css/tokens.css
   js:
     dist/unity-core.min.js: { minified: true }   # IIFE bundle of @asu/unity-core
   # No base.css: renovation (unity-bootstrap-theme) already provides it.
@@ -108,7 +108,7 @@ function MyPage() {
 ### In Static HTML (No Framework)
 
 ```html
-<link rel="stylesheet" href="@asu/unity-core/dist/tokens.css" />
+<link rel="stylesheet" href="@asu/unity-design-tokens/css/tokens.css" />
 <link rel="stylesheet" href="@asu/unity-core/dist/base.css" />  <!-- only when unity-bootstrap-theme is not loaded -->
 <script type="module" src="@asu/unity-core/dist/unity-core.js"></script>
 
@@ -173,7 +173,8 @@ Components consume CSS custom properties (design tokens) defined in `tokens.css`
 </section>
 ```
 
-Token names, tiers and pending Brand decisions: see [`tokens/README.md`](tokens/README.md).
+The tokens live in [`@asu/unity-design-tokens`](../unity-design-tokens/README.md) (a dependency of this
+package): token names, tiers and pending Brand decisions are documented there.
 
 ## Development
 

@@ -34,17 +34,12 @@
     "./ga-event-wrapper": {
       "import": "./dist/components/uds-ga-event-wrapper.js"
     },
-    "./tokens.css": "./dist/tokens.css",
-    "./base.css": "./dist/base.css",
-    "./tokens.scss": "./dist/tokens.scss"
+    "./base.css": "./dist/base.css"
   },
   "scripts": {
     "dev": "storybook dev -p 6008",
     "analyze": "cem analyze",
-    "build": "yarn build:tokens && vite build && tsc --emitDeclarationOnly && cem analyze && node scripts/check-exports.mjs",
-    "build:tokens": "node scripts/validate-tokens.mjs && node build-tokens.js",
-    "tokens:validate": "node scripts/validate-tokens.mjs",
-    "tokens:check-figma": "node scripts/check-figma.mjs",
+    "build": "vite build && tsc --emitDeclarationOnly && cem analyze && node scripts/check-exports.mjs",
     "test": "vitest",
     "test:e2e": "playwright test",
     "storybook": "storybook dev -p 6008",
@@ -54,6 +49,9 @@
     "lint:forcefix": "yarn ts-lint:forcefix",
     "ts-lint:check": "eslint src/",
     "ts-lint:forcefix": "eslint --fix src/"
+  },
+  "dependencies": {
+    "@asu/unity-design-tokens": "^1.0.0"
   },
   "devDependencies": {
     "@custom-elements-manifest/analyzer": "^0.10.0",
@@ -68,7 +66,6 @@
     "eslint": "^9.0.0",
     "lit": "^3.2.0",
     "storybook": "^10",
-    "style-dictionary": "^5.0.0",
     "typescript": "^5.6.0",
     "typescript-eslint": "^8",
     "vite": "^6.0.0",
@@ -76,7 +73,6 @@
   },
   "files": [
     "dist/",
-    "tokens/",
     "custom-elements.json",
     "README.md"
   ],
