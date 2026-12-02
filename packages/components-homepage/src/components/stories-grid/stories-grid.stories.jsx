@@ -1396,6 +1396,10 @@ export const MoreButtonFocusRing = {
       await expect(s.outlineWidth).toBe("2px");
       await expect(s.outlineOffset).toBe("2px");
       await expect(s.outlineColor).toBe("rgba(0, 0, 0, 0)");
+      // DACW-813: the 2px gold border stays inside the ring (the theme clears it on focus); read after the 0.2s
+      // border transition so a frame mid-fade cannot pass
+      await new Promise(resolve => setTimeout(resolve, 400));
+      await expect(style(p.more).borderTopColor).toBe("rgb(255, 198, 39)");
 
       if (realPointer.available) {
         // forced colors drops box-shadow: the outline must become a visible system colour

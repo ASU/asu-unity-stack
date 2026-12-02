@@ -424,6 +424,10 @@ export const FocusVisible = {
       await expect(ctaStyle.outlineWidth).toBe("2px");
       await expect(ctaStyle.outlineOffset).toBe("2px");
       await expect(ctaStyle.outlineColor).toBe("rgba(0, 0, 0, 0)");
+      // DACW-813: the 2px maroon border stays under the ring (the theme clears it on focus)
+      await waitFor(() =>
+        expect(getComputedStyle(p.cta).borderTopColor).toBe("rgb(140, 29, 64)")
+      );
 
       const background = getComputedStyle(p.section).backgroundColor;
       for (const link of p.links) {

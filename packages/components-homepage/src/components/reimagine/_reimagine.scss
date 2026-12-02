@@ -125,8 +125,11 @@ $hp-reimagine-rule: 1px; // TODO: confirm with design - hairline between rows (P
 // DACW-813: Learn more has a heavier ring than the rows. The theme's 2px Gray 1 band hugs the button's own 2px maroon
 // border (1.98:1 against it) and reads as a thicker border, so the band is 3px and the white gap stays 2px. Cyan is
 // not used here: #00BAFF is 2.2:1 on white. The transparent outline is the indicator that survives forced colors,
-// where box-shadow is dropped and the theme's `outline: none !important` would leave no ring at all.
+// where box-shadow is dropped and the theme's `outline: none !important` would leave no ring at all. The theme also
+// clears an outline button's border on focus, so the ring replaced the frame and focused looked like rest; the border
+// keeps its own colour here.
 .hp-reimagine .hp-reimagine__cta:focus-visible {
+  border-color: var(--bs-btn-border-color);
   outline: 2px solid transparent !important;
   outline-offset: 2px;
   box-shadow:

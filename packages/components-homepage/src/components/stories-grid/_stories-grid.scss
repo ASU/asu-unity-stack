@@ -201,7 +201,9 @@ $hp-stories-scrim-rest-scale: 0.5;
   box-shadow: none !important;
 }
 
+// The theme clears an outline button's border on focus; the gold frame stays inside the ring (DACW-813).
 .hp-stories .hp-stories__more:focus-visible {
+  border-color: var(--bs-btn-border-color);
   outline: 2px solid transparent !important;
   outline-offset: 2px;
   box-shadow:
