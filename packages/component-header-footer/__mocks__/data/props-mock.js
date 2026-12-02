@@ -6,12 +6,14 @@ const social = {
   social: {
     unitLogo: "",
     mediaLinks: {
-      facebook: "https://facebook.com",
       twitter: "https://twitter.com/?lang=en",
       instagram: "https://instagram.com",
       linkedIn: "https://www.linkedin.com/",
       tiktok: "https://www.tiktok.com/",
       youtube: "https://www.youtube.com/",
+      facebook: "https://facebook.com",
+      threads: "https://www.threads.net/",
+      reddit: "https://www.reddit.com/",
     },
   },
 };

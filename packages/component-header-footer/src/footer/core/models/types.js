@@ -18,12 +18,14 @@
  * @property {string} logoUrl
  * @property {string} unitLogo
  * @property {object} [mediaLinks]
- * @property {string} [mediaLinks.facebook]
  * @property {string} [mediaLinks.twitter]
  * @property {string} [mediaLinks.instagram]
  * @property {string} [mediaLinks.linkedIn]
  * @property {string} [mediaLinks.tiktok]
  * @property {string} [mediaLinks.youtube]
+ * @property {string} [mediaLinks.facebook]
+ * @property {string} [mediaLinks.threads]
+ * @property {string} [mediaLinks.reddit]
  */
 
 /**
