@@ -38,6 +38,7 @@ export default {
     { from: "../src/components/stories-grid/photos", to: "/story-photos" },
     { from: "../src/components/places/media", to: "/places-media" },
     { from: "../src/components/faculty-carousel/media", to: "/faculty-media" },
+    { from: "../src/components/your-success/media", to: "/success-media" },
     { from: fontAwesomeDir, to: "/fontawesome" },
   ],
   framework: {

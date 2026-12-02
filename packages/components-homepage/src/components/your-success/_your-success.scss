@@ -1,0 +1,420 @@
+// Homepage "Your success is how we measure ours" (WWWCMS-239).
+// Markup: your-success-helpers.jsx (`yourSuccessHtml`); script: your-success.js. Figma (file F4lomCUW2bWkekYZ0j7O03):
+// 393 13472:62350, 768 15230:9849, 1024 15430:4727, 1280 13467:58778, 1920 13906:14422. Design doc: design-doc-239.md.
+// Breakpoint: the UDS desktop frame starts at 1024px (ticket); below it Figma 393 and 768 draw the same swipe row.
+// Above 1440 nothing scales (Figma 1920; user decision 2026-12-02): the rows stay 1200px wide and centred.
+
+$hp-success-desktop-min: 1024px; // keep equal to DESKTOP in your-success.js; the theme has no 1024px variable
+$hp-success-card: 343px; // Figma 393/768 card width
+$hp-success-media: 584px; // Figma desktop media width (aspect 584 / 329)
+$hp-success-content: 1200px; // Figma 1920 row width
+// TODO: confirm with design - Figma's overlay ends on #3b3b3b, which has no UDS token. User-approved exception
+// (2026-12-02); listed in the handoff's final checks.
+$hp-success-overlay-end: #3b3b3b;
+$hp-success-radius-phone: 4px; // Figma 13926:16019
+$hp-success-radius: 5.463px; // TODO: confirm with design - Figma's scaled card instance (13467:58778)
+$hp-success-nav-size: 52px; // TODO: confirm with design - Figma 52.303 icon buttons (13847:13858)
+
+.hp-success {
+  // the network art bleeds off the window edge and is cut at the section's edges, as Figma's frame clips it
+  overflow: clip;
+  padding-block: $uds-size-spacing-4;
+
+  @media (min-width: $hp-success-desktop-min) {
+    padding-block: $uds-size-spacing-6;
+  }
+}
+
+.hp-success__inner {
+  padding-inline: $uds-size-spacing-4;
+
+  @media (min-width: $hp-success-desktop-min) {
+    max-width: calc(#{$hp-success-content} + 2 * #{$uds-size-spacing-6});
+    margin-inline: auto;
+    padding-inline: $uds-size-spacing-6;
+  }
+}
+
+// ---- heading and intro ----
+
+.hp-success__head {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: $uds-size-spacing-2;
+  margin-bottom: $uds-size-spacing-6;
+  text-align: center;
+
+  @media (min-width: $hp-success-desktop-min) {
+    margin-bottom: $uds-size-spacing-12;
+  }
+}
+
+.hp-success__heading {
+  width: 100%;
+  margin: 0;
+  color: $asu-gray-1;
+  font-size: 2.25rem; // Figma headings/h1-font-size at 393/768 (36px); no UDS size token
+  font-weight: $uds-font-weight-bold;
+  line-height: 2.5rem; // Figma headings/h1-line-height (40px)
+  letter-spacing: -0.05em; // Figma -1.8px at 36, -3.2px at 64
+  text-align: center; // the theme sets headings to start-aligned
+
+  @media (min-width: $hp-success-desktop-min) {
+    max-width: 40.25rem; // Figma 643.58px heading block
+    font-size: 4rem; // Figma headings/h1-font-size (64px)
+    line-height: 3.5625rem; // Figma 57px
+  }
+}
+
+// The hand-drawn mark under "Your success": Figma's own art (scribble-success-v11.svg, 279.92 x 28.34; the shared
+// scribble-success.svg is the prototype's curved export), turned -3.16deg about its centre as Figma draws it.
+// Placement from Figma 393 (13472:62437, 191.92px wide, 5.6px right of the words) and 1280 (13467:59597, 279.92px,
+// 5px left of the words); in both the art's bottom sits 0.23-0.24em below the line.
+.hp-success__heading .scrib--success {
+  --scrib-left: 0.15em;
+  --scrib-width: 91.4%;
+  --scrib-bottom: -0.24em;
+
+  transform: rotate(-3.16deg);
+  transform-origin: center;
+
+  @media (min-width: $hp-success-desktop-min) {
+    --scrib-left: -0.08em;
+    --scrib-width: 75%;
+    --scrib-bottom: -0.23em;
+  }
+}
+
+.hp-success__intro {
+  width: 100%;
+  margin: 0;
+  color: $asu-gray-3;
+  font-size: $uds-size-font-medium;
+  line-height: $uds-size-spacing-3;
+
+  @media (min-width: $hp-success-desktop-min) {
+    max-width: 38.0625rem; // Figma 608.95px
+  }
+}
+
+// ---- the rows: a swipe row below 1024px ----
+
+.hp-success__track {
+  display: flex;
+  gap: $uds-size-spacing-1;
+  // The row bleeds to the window edges; the first and last cards keep the 32px gutter. The 4px block padding
+  // leaves room for the inset focus ring (the cards would cover it); the top margin gives it back.
+  margin: (-$uds-size-spacing-half) (-$uds-size-spacing-4) 0;
+  padding: $uds-size-spacing-half $uds-size-spacing-4;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: $uds-size-spacing-4;
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+
+  // The swipe row is a scroll region and a tab stop (scrollable-region-focusable). The ring is inset because the
+  // row reaches the window edges; forced colors keep the transparent outline.
+  &:focus {
+    outline: none;
+  }
+
+  &:focus-visible {
+    outline: 2px solid transparent;
+    outline-offset: -2px;
+    box-shadow:
+      inset var(--hp-focus-inner),
+      inset var(--hp-focus-outer);
+  }
+}
+
+.hp-success__row {
+  display: flex;
+  flex: 0 0 min(#{$hp-success-card}, calc(100vw - #{$uds-size-spacing-6}));
+  flex-direction: column;
+  gap: $uds-size-spacing-2;
+  min-width: 0;
+  max-width: none; // the theme caps every `li` at 700px (_typography.scss)
+  scroll-snap-align: start;
+}
+
+// ---- media ----
+
+.hp-success__frame {
+  position: relative;
+  isolation: isolate; // the overlay multiplies with the video only
+  overflow: hidden;
+  aspect-ratio: 584 / 329;
+  border-radius: $hp-success-radius-phone;
+  background: $asu-gray-1;
+
+  // Figma 13926:16011: a white-to-#3b3b3b gradient multiplied over the clip, under the control
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient($uds-color-base-white, $hp-success-overlay-end);
+    mix-blend-mode: multiply;
+    pointer-events: none;
+  }
+}
+
+.hp-success__video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+// The shared control: 16px in from the corner (Figma 393), 24px from 1024 (Figma 1280).
+.hp-success .hp-success__mbtn {
+  right: $uds-size-spacing-2;
+  bottom: $uds-size-spacing-2;
+
+  @media (min-width: $hp-success-desktop-min) {
+    right: $uds-size-spacing-3;
+    bottom: $uds-size-spacing-3;
+  }
+}
+
+// Below 1024px a video that waits for a tap shows Figma's 55px white ring (13472:62465), centred and at full
+// opacity, until its first play (`data-started`, your-success.js). Centred with inset/margin, never transform: the
+// shared :hover scale uses transform. The shared ::after keeps the 48px hit area (55px is larger).
+@media (max-width: ($hp-success-desktop-min - 1)) {
+  .hp-success .hp-success__frame--tap:not([data-started]) .hp-success__mbtn {
+    --mbtn-size: 55px; // TODO: confirm with design - Figma 55.372
+    --mbtn-icon-size: 23px; // Figma 22.717
+    --mbtn-rest-opacity: 1;
+
+    inset: 0;
+    margin: auto;
+    padding-left: 2px; // Figma pl 14 / pr 12: the play glyph sits 1px right of centre
+    border: $uds-size-spacing-half solid $uds-color-base-white;
+    background: transparent;
+    color: $uds-color-base-white;
+  }
+}
+
+.hp-success__figure {
+  display: flex;
+  flex-direction: column;
+  gap: $uds-size-spacing-2;
+}
+
+.hp-success__photo {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 584 / 329;
+  object-fit: cover;
+  border-radius: $hp-success-radius-phone;
+}
+
+.hp-success__caption {
+  color: $asu-gray-3;
+  font-size: 0.8125rem; // TODO: confirm with design - Figma 13.076px (scaled instance), no UDS token
+  line-height: 1.25rem; // Figma 19.614px
+
+  b {
+    font-weight: $uds-font-weight-bold;
+  }
+}
+
+// ---- copy: the gold icon sits behind the start of the heading (Figma: 48px glyph in a 61.37px line, -24px) ----
+
+.hp-success__copy {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.hp-success__icon {
+  position: relative;
+  z-index: 0;
+  display: block;
+  align-self: flex-start; // natural width: a stretched SVG would centre the glyph in the column
+  width: auto;
+  height: $uds-size-spacing-6;
+  // the glyph's top in Figma's 61.37px line box, and the -24px margin measured from that box
+  margin-block: 7px -17px;
+  color: $uds-color-brand-gold;
+  pointer-events: none;
+}
+
+.hp-success__title,
+.hp-success__body {
+  position: relative;
+  z-index: 1;
+  margin: 0;
+  padding-left: $uds-size-spacing-3;
+  color: $asu-gray-1;
+}
+
+// UDS Heading 3 (Figma style): 24/28, bold, -3%.
+.hp-success__title {
+  margin-bottom: $uds-size-spacing-1;
+  font-size: $uds-size-font-xl;
+  font-weight: $uds-font-weight-bold;
+  line-height: 1.75rem;
+  letter-spacing: -0.03em;
+}
+
+.hp-success__body {
+  font-size: $uds-size-font-medium;
+  line-height: $uds-size-spacing-3;
+}
+
+// ---- network art: behind the media from 1024px (the shared rule hides it only up to 900px) ----
+
+@media (max-width: ($hp-success-desktop-min - 1)) {
+  .hp-success__net {
+    display: none;
+  }
+}
+
+// The shared art bleeds 48px past the media's distance to the window. Here that distance comes from the 1200px box
+// (the shared rule assumes the prototype's 1376px frame). Above 1440 the shared rule follows the prototype's whole-
+// section scaling, which shrinks the art at 1441px; Figma 1920 instead draws the clusters about 1.6x their 1280 size,
+// so they grow linearly from 1440 (x1.6 at 1920). TODO: confirm with design - Figma's clusters are different art
+// (13824:4225/4233/4229, rotated vectors) from the shared prototype files.
+@media (min-width: $hp-success-desktop-min) {
+  .hp-success .hp-success__net {
+    --hp-network-edge: max(48px, calc((100vw - #{$hp-success-content}) / 2));
+  }
+
+  .hp-success .hp-network-1,
+  .hp-success .hp-network-3 {
+    left: calc(-1 * var(--hp-network-edge) - var(--hp-network-gutter));
+  }
+
+  .hp-success .hp-network-2 {
+    right: calc(-1 * var(--hp-network-edge) - var(--hp-network-gutter));
+  }
+}
+
+@media (min-width: $hp-wide-min) {
+  .hp-success .hp-network-1 {
+    --hp-network-width: calc(366px + (100vw - 1440px) * 0.4575);
+  }
+
+  .hp-success .hp-network-2 {
+    --hp-network-width: calc(400px + (100vw - 1440px) * 0.5);
+  }
+
+  .hp-success .hp-network-3 {
+    --hp-network-width: calc(360px + (100vw - 1440px) * 0.45);
+  }
+}
+
+// ---- previous / next (below 1024px) ----
+
+.hp-success__nav {
+  display: flex;
+  gap: 13px; // TODO: confirm with design - Figma 13.076
+  margin-top: $uds-size-spacing-3 - $uds-size-spacing-half; // 24px from the cards (the track's 4px padding)
+
+  // Hidden by the `hidden` attribute only (server markup, and your-success.js from 1024px): a CSS breakpoint rule
+  // would hide a focused button before the script could move focus.
+  &[hidden] {
+    display: none;
+  }
+}
+
+.hp-success__nav-btn {
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  width: $hp-success-nav-size;
+  height: $hp-success-nav-size;
+  padding: 0;
+  border: 1px solid $asu-gray-5;
+  border-radius: 50%;
+  background: $uds-color-base-white;
+  color: $asu-gray-1;
+  cursor: pointer;
+}
+
+.hp-success__nav-btn.is-disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+.hp-success__nav-icon {
+  display: block;
+  width: auto;
+  height: 1.25rem; // Figma 19.614px
+}
+
+// The theme's global `button:focus` sets `outline: none !important` and a ring on every focus; the package ring shows
+// for keyboard focus only. Forced colors drop box-shadow; the transparent outline stays.
+.hp-success .hp-success__nav-btn:focus:not(:focus-visible) {
+  box-shadow: none !important;
+}
+
+.hp-success .hp-success__nav-btn:focus-visible {
+  outline: 2px solid transparent !important;
+  box-shadow: var(--hp-focus-inner), var(--hp-focus-outer) !important;
+}
+
+@media (forced-colors: active) {
+  .hp-success__nav-btn {
+    border-color: ButtonText;
+    background: ButtonFace;
+    color: ButtonText;
+  }
+
+  .hp-success__nav-btn.is-disabled {
+    color: GrayText;
+    opacity: 1;
+  }
+}
+
+// ---- desktop: alternating rows ----
+
+@media (min-width: $hp-success-desktop-min) {
+  .hp-success__track {
+    flex-direction: column;
+    gap: $uds-size-spacing-12;
+    margin: 0;
+    padding: 0;
+    overflow: visible;
+    scroll-snap-type: none;
+  }
+
+  // Figma 1024 -> 1280: the gap grows 24 -> 136 and the text 320 -> 384 as the content box grows 928 -> 1184
+  // (exact at both frames, capped above: 1104px rows in the 1200px box). Percentages are of the row's width.
+  .hp-success__row {
+    --hp-success-text: clamp(320px, calc(25% + 88px), 384px);
+
+    display: grid;
+    flex: none;
+    // minmax: a classic scrollbar at 1024px leaves a 913px box, so the media gives up the difference
+    grid-template-columns: minmax(0, $hp-success-media) var(--hp-success-text);
+    column-gap: clamp(24px, calc(43.75% - 382px), 136px);
+    align-items: center;
+    justify-content: start;
+  }
+
+  // Row 2 (and every even row): text first, the pair ends at the content box's right edge.
+  .hp-success__row--flip {
+    grid-template-columns: var(--hp-success-text) minmax(0, $hp-success-media);
+    justify-content: end;
+
+    .hp-success__media {
+      order: 2;
+    }
+  }
+
+  .hp-success__frame,
+  .hp-success__photo {
+    border-radius: $hp-success-radius;
+  }
+
+  .hp-success__title {
+    margin-bottom: $uds-size-spacing-3;
+  }
+}
