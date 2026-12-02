@@ -4,6 +4,8 @@ import {
   faFacebookSquare,
   faInstagramSquare,
   faLinkedin,
+  faSquareReddit,
+  faSquareThreads,
   faSquareXTwitter,
   faTiktok,
   faYoutubeSquare,
@@ -33,12 +35,14 @@ const Social = ({
     logoUrl,
     unitLogo = endorsedLogo,
     mediaLinks = {
-      facebook: "",
       twitter: "",
+      instagram: "",
       linkedIn: "",
       tiktok: "",
-      instagram: "",
       youtube: "",
+      facebook: "",
+      threads: "",
+      reddit: "",
     },
   },
 }) => {
@@ -67,25 +71,6 @@ const Social = ({
           {mediaLinks && (
             <div className="col-md" id="social-media">
               <nav className="nav" aria-label="Social Media">
-                {mediaLinks.facebook && (
-                  <a
-                    className="nav-link"
-                    href={mediaLinks.facebook}
-                    data-testid="facebook"
-                    onFocus={() =>
-                      trackGAEvent({
-                        ...DEFAULT_GA_EVENT,
-                        text: "facebook icon",
-                      })
-                    }
-                  >
-                    <FontAwesomeIcon
-                      title="Facebook Social Media Icon"
-                      icon={faFacebookSquare}
-                      className="social-icon"
-                    />
-                  </a>
-                )}
                 {mediaLinks.twitter && (
                   <a
                     className="nav-link"
@@ -120,25 +105,6 @@ const Social = ({
                     <FontAwesomeIcon
                       title="Instagram Social Media Icon"
                       icon={faInstagramSquare}
-                      className="social-icon"
-                    />
-                  </a>
-                )}
-                {mediaLinks.youtube && (
-                  <a
-                    className="nav-link"
-                    href={mediaLinks.youtube}
-                    data-testid="youtube"
-                    onFocus={() =>
-                      trackGAEvent({
-                        ...DEFAULT_GA_EVENT,
-                        text: "youtube icon",
-                      })
-                    }
-                  >
-                    <FontAwesomeIcon
-                      title="YouTube Social Media Icon"
-                      icon={faYoutubeSquare}
                       className="social-icon"
                     />
                   </a>
@@ -181,6 +147,82 @@ const Social = ({
                     />
                   </a>
                 )}
+                {mediaLinks.youtube && (
+                  <a
+                    className="nav-link"
+                    href={mediaLinks.youtube}
+                    data-testid="youtube"
+                    onFocus={() =>
+                      trackGAEvent({
+                        ...DEFAULT_GA_EVENT,
+                        text: "youtube icon",
+                      })
+                    }
+                  >
+                    <FontAwesomeIcon
+                      title="YouTube Social Media Icon"
+                      icon={faYoutubeSquare}
+                      className="social-icon"
+                    />
+                  </a>
+                )}
+                {mediaLinks.facebook && (
+                  <a
+                    className="nav-link"
+                    href={mediaLinks.facebook}
+                    data-testid="facebook"
+                    onFocus={() =>
+                      trackGAEvent({
+                        ...DEFAULT_GA_EVENT,
+                        text: "facebook icon",
+                      })
+                    }
+                  >
+                    <FontAwesomeIcon
+                      title="Facebook Social Media Icon"
+                      icon={faFacebookSquare}
+                      className="social-icon"
+                    />
+                  </a>
+                )}
+                {mediaLinks.threads && (
+                  <a
+                    className="nav-link"
+                    href={mediaLinks.threads}
+                    data-testid="threads"
+                    onFocus={() =>
+                      trackGAEvent({
+                        ...DEFAULT_GA_EVENT,
+                        text: "threads icon",
+                      })
+                    }
+                  >
+                    <FontAwesomeIcon
+                      title="Threads Social Media Icon"
+                      icon={faSquareThreads}
+                      className="social-icon"
+                    />
+                  </a>
+                )}
+                {mediaLinks.reddit && (
+                  <a
+                    className="nav-link"
+                    href={mediaLinks.reddit}
+                    data-testid="reddit"
+                    onFocus={() =>
+                      trackGAEvent({
+                        ...DEFAULT_GA_EVENT,
+                        text: "reddit icon",
+                      })
+                    }
+                  >
+                    <FontAwesomeIcon
+                      title="Reddit Social Media Icon"
+                      icon={faSquareReddit}
+                      className="social-icon"
+                    />
+                  </a>
+                )}
               </nav>
             </div>
           )}
@@ -194,12 +236,14 @@ Social.propTypes = {
   social: shape({
     unitLogo: PropTypes.string,
     mediaLinks: shape({
-      facebook: PropTypes.string,
       twitter: PropTypes.string,
+      instagram: PropTypes.string,
       linkedIn: PropTypes.string,
       tiktok: PropTypes.string,
-      instagram: PropTypes.string,
       youtube: PropTypes.string,
+      facebook: PropTypes.string,
+      threads: PropTypes.string,
+      reddit: PropTypes.string,
     }),
   }),
 };

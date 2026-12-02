@@ -24,12 +24,14 @@ describe("#Social", () => {
   });
 
   const cases = [
-    [`Facebook`, `facebook`],
     [`Twitter`, `twitter`],
     [`Instagram`, `instagram`],
-    [`Youtube`, `youtube`],
     [`LinkedIn`, `linkedin`],
     [`TikTok`, `tiktok`],
+    [`Youtube`, `youtube`],
+    [`Facebook`, `facebook`],
+    [`Threads`, `threads`],
+    [`Reddit`, `reddit`],
   ];
 
   test.each(cases)(
