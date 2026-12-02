@@ -156,6 +156,13 @@ $hp-faculty-ease: cubic-bezier(0.34, 1.12, 0.44, 1);
   object-fit: cover;
 }
 
+// QA row 69: the faculty clips (470x544) end in a black pixel column, which drew a thin dark line down the card's
+// right edge. The video reaches 2px past that edge and the card (overflow: hidden) clips it; left, top and bottom
+// stay on the card. The stills have no such column. Raw value, no matching token.
+.hp-faculty__video {
+  width: calc(100% + 2px);
+}
+
 .hp-faculty__video,
 .hp-faculty__pick,
 .hp-faculty__control {

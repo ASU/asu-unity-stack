@@ -872,6 +872,15 @@ export const VideoFrontOnly = {
     p.stubs.slice(1).forEach(stub => stub && expect(stub.calls.play).toBe(0));
     // the front video fades over the still once it plays, and the control shows Pause
     await expect(p.videos[0].classList.contains("is-ready")).toBe(true);
+    // QA row 69: the clips' last pixel column is black, so the video reaches 2px past the card's right edge (the
+    // card clips it) and that column never draws as a line; the left, top and bottom edges stay on the card
+    const card = box(p.cards[0]);
+    const clip = box(p.videos[0]);
+    near(clip.right - card.right, 2, 0.5);
+    near(clip.left, card.left, 0.5);
+    near(clip.top, card.top, 0.5);
+    near(clip.bottom, card.bottom, 0.5);
+    await expect(style(p.cards[0]).overflow).toBe("hidden");
     await expect(p.controls[0].dataset.state).toBe("playing");
     p.videos
       .slice(1)
