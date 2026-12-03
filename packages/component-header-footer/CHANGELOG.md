@@ -1,3 +1,10 @@
+# [@asu/component-header-footer-v1.7.1](https://github.com/asu/asu-unity-stack/compare/@asu/component-header-footer-v1.7.0...@asu/component-header-footer-v1.7.1) (2026-12-03)
+
+
+### Bug Fixes
+
+* **component-header-footer:** UDS-2309 - Move twitter to last icon ([c686440](https://github.com/asu/asu-unity-stack/commit/c68644073fe33eb4a3ab164e7d124258ece50080))
+
 # [@asu/component-header-footer-v1.7.0](https://github.com/asu/asu-unity-stack/compare/@asu/component-header-footer-v1.6.3...@asu/component-header-footer-v1.7.0) (2026-12-02)
 
 
