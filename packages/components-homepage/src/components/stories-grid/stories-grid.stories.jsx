@@ -26,6 +26,7 @@ import {
 } from "./stories-grid-helpers.jsx";
 import { initDataLayer } from "@asu/unity-bootstrap-theme/src/js/data-layer.js";
 import * as entry from "../../js/index.js";
+import { emulateTouchInput } from "../reimagine/reimagine-helpers.jsx";
 
 export default {
   title: "Homepage/Stories grid",
@@ -38,7 +39,7 @@ export default {
     docs: {
       description: {
         component:
-          'Homepage stories of excellence: an even 4x2 grid, edge to edge, of a Gray 1 heading tile ("Stories of excellence", "This is ASU innovation.", "More stories") and seven photo cards (six stories and one gold promo in row 2, cell 2). On desktop the grid starts inset by the 48px gutter with 4px corners and opens to full width with square corners as it scrolls into view (`initStories` writes `--hp-stories-progress` from the scroll position; the section\'s height never changes, so nothing below it moves). Hover and keyboard focus reveal the subhead (0.4s), darken the whole photo (the scrim starts at the top instead of at 50%) and lift the card with a shadow and invert the arrow chip. Tablets (768px to 900px, Figma 768 frame 15230:9792, brand 2026-11-10) show the grid 4 across (the heading tile and seven cards in 2 rows of 192 x 222 tiles) with the phone type, no dek and no visible subheads; from 601px to 767px it is two columns with the heading tile as the first cell and the subhead always shown; phones (600px and under, Figma 375) keep two columns with smaller type, no dek and no subheads. Reduced motion and no script show the grid at full width. Above 1920px the grid is capped and centered (no topo band; brand 2026-11-10). Photos are the prototype sample photos; `href`s are placeholders (`#story-N`, `#stories-more`).',
+          'Homepage stories of excellence: an even 4x2 grid, edge to edge, of a Gray 1 heading tile ("Stories of excellence", "This is ASU innovation.", "More stories") and seven photo cards (six stories and one gold promo in row 2, cell 2). On desktop the grid starts inset by the 48px gutter with 4px corners and opens to full width with square corners as it scrolls into view (`initStories` writes `--hp-stories-progress` from the scroll position; the section\'s height never changes, so nothing below it moves). Hover and keyboard focus reveal the subhead (0.4s), darken the whole photo (the scrim starts at the top instead of at 50%) and lift the card with a shadow and invert the arrow chip. Tablets (768px to 900px, Figma 768 frame 15230:9792, brand 2026-11-10) show the grid 4 across (the heading tile and seven cards in 2 rows of 192 x 222 tiles) with the phone type and no dek; from 601px to 767px it is two columns with the heading tile as the first cell and the subhead always shown; phones (600px and under, Figma 375) keep two columns with smaller type and no dek. DACW-810 (WCAG 1.4.10; Brand 2026-12-02 declined showing it at rest at every width): at 900px and under and on touch screens (no hover) of any width every subhead, the promo\'s included, is shown at rest (14/20 on phones and tablets) and a card grows to fit it; desktops with a mouse keep the hover/focus reveal. Reduced motion and no script show the grid at full width. Above 1920px the grid is capped and centered (no topo band; brand 2026-11-10). Photos are the prototype sample photos; `href`s are placeholders (`#story-N`, `#stories-more`).',
       },
     },
   },
@@ -203,6 +204,22 @@ const expectDesktopGrid = async p => {
 };
 
 // --- server markup ---
+
+// DACW-810: a subhead shown at rest - opaque, unclipped, at least one line tall and inside its card; 14/20 in the
+// compact ranges (600px and under, 768 to 900px). 601 to 767px keeps the 16/24 it already showed.
+const expectSubShown = (c, { compact = true } = {}) => {
+  const s = style(c.sub);
+  expect(s.opacity).toBe("1");
+  expect(s.clip).not.toBe("rect(0px, 0px, 0px, 0px)");
+  expect(box(c.sub).height).toBeGreaterThanOrEqual(19);
+  if (compact) {
+    expect(px(s.fontSize)).toBe(14);
+    expect(px(s.lineHeight)).toBe(20);
+  }
+  expect(box(c.sub).bottom).toBeLessThanOrEqual(box(c.element).bottom + 0.5);
+  // the card grows to fit: the title starts inside the card, below the corner chip
+  expect(box(c.title).top).toBeGreaterThanOrEqual(box(c.arrow).bottom);
+};
 
 export const NoScript = {
   name: "No script (server markup)",
@@ -633,7 +650,8 @@ export const Tablet768 = {
     await near(g.width, width, 1);
     await expect(style(p.section).backgroundColor).toBe(WHITE);
     await near(box(p.section).bottom - box(p.grid).bottom, 0, 0.5);
-    // the Figma 768 type: 24/24 heading, no dek, 16/20 titles and no visible subheads (still in the tree)
+    // the Figma 768 type: 24/24 heading, no dek, 16/20 titles; DACW-810: every subhead (the promo's too) is shown at
+    // rest, 14/20, inside its card (touch and narrow screens have no hover to reveal it)
     await expect(px(style(p.heading).fontSize)).toBe(24);
     await expect(px(style(p.heading).lineHeight)).toBe(24);
     await expect(style(p.dek).display).toBe("none");
@@ -641,8 +659,7 @@ export const Tablet768 = {
       const c = card(p, index);
       expect(px(style(c.title).fontSize)).toBe(16);
       expect(px(style(c.title).lineHeight)).toBe(20);
-      expect(box(c.sub).height).toBeLessThanOrEqual(1);
-      expect(c.element.textContent).toContain(STORIES[index].sub);
+      expectSubShown(c);
       expect(scrimStart(c.scrim)).toBe("0%");
     });
     // the More stories button stays inside its 192px tile
@@ -691,7 +708,8 @@ export const Phone393 = {
     await expect(px(style(p.heading).fontSize)).toBe(24);
     await expect(px(style(p.heading).lineHeight)).toBe(24);
     await expect(style(p.dek).display).toBe("none");
-    // the cards: 16px padding, 16/20 title, chip 16px from the corner, full-height scrim, no visible subhead
+    // the cards: 16px padding, 16/20 title, chip 16px from the corner, full-height scrim; DACW-810: the subhead is
+    // shown at rest
     p.cards.forEach((element, index) => {
       const c = card(p, index);
       expect(px(style(c.text).paddingLeft)).toBe(16);
@@ -701,10 +719,7 @@ export const Phone393 = {
       near(box(element).right - box(c.arrow).right, 16, 1);
       near(box(c.arrow).top - box(element).top, 16, 1);
       expect(scrimStart(c.scrim)).toBe("0%");
-      // the subhead is clipped (not display: none), so the link's name does not depend on the width
-      expect(style(c.sub).display).not.toBe("none");
-      expect(box(c.sub).height).toBeLessThanOrEqual(1);
-      expect(element.textContent).toContain(STORIES[index].sub);
+      expectSubShown(c);
     });
     // the promo's artwork sits whole on its gold
     const promo = card(p, 4);
@@ -982,18 +997,8 @@ export const PromoCard = {
       expect(style(p.grid).gridTemplateColumns.split(" ")).toHaveLength(4)
     );
     await expect(`${promo.img.alt} ${promo.element.textContent}`).toBe(name);
-    await expect(box(promo.sub).height).toBeLessThanOrEqual(1);
-    // at tablet width the hidden subhead leaves no gap under the title, hovered or not
-    forceHover(promo.element);
-    await waitFor(() =>
-      near(
-        box(promo.element).bottom - box(promo.title).bottom,
-        px(style(promo.text).paddingBottom),
-        1
-      )
-    );
-    forceHover(promo.element, false);
-    await expect(style(promo.sub).display).not.toBe("none");
+    // DACW-810: at tablet width the promo's subhead is shown at rest like the others
+    await waitFor(() => expectSubShown(promo));
   },
 };
 
@@ -1037,6 +1042,84 @@ export const ZoomAndSpacing = {
     } finally {
       override.remove();
     }
+  },
+};
+
+export const SubheadAtRest = {
+  name: "DACW-810: subheads at rest on touch and narrow screens",
+  tags: ["!dev"],
+  globals: viewport(1024),
+  render: () => <Harness html={storiesHtml()} />,
+  play: async ({ canvasElement }) => {
+    const p = parts(canvasElement);
+    const all = () => p.cards.map((_, index) => card(p, index));
+    // a 320px window with a mouse (desktop zoomed to 400%): shown at rest, no hover needed (1.4.10 Reflow)
+    await resizeViewport(320, 640);
+    await waitFor(() => all().forEach(expectSubShown));
+    // phone landscape and the 4-across tablet range, up to 900px
+    for (const [width, height] of [
+      [600, 900],
+      [767, 900],
+      [844, 390],
+      [900, 900],
+    ]) {
+      await resizeViewport(width, height);
+      const compact = width <= 600 || width >= 768;
+      await waitFor(() => all().forEach(c => expectSubShown(c, { compact })));
+    }
+    // a desktop with a mouse keeps the hover/focus reveal (Brand 2026-12-02: not at rest at every width)
+    await resizeViewport(1280, 800);
+    // an earlier story can leave the test's real pointer over a card: move it off
+    await realPointer.hover(p.lead);
+    await waitFor(() =>
+      all().forEach(c => {
+        expect(style(c.sub).opacity).toBe("0");
+        expect(box(c.sub).height).toBeLessThanOrEqual(1);
+      })
+    );
+    // touch (no hover) at desktop widths: shown at rest (desktop type, so only the visibility is checked)
+    await emulateTouchInput(true);
+    try {
+      await resizeViewport(1280, 800);
+      await waitFor(() =>
+        all().forEach(c => {
+          expect(style(c.sub).opacity).toBe("1");
+          expect(box(c.sub).height).toBeGreaterThan(4);
+        })
+      );
+      // a touch laptop at 1024 with WCAG 1.4.12 text spacing: the text grows the card and stays below the chip
+      await resizeViewport(1024, 768);
+      const spacing = document.createElement("style");
+      spacing.textContent =
+        ".hp-stories * { line-height: 1.5 !important; letter-spacing: 0.12em !important; word-spacing: 0.16em !important; } .hp-stories p { margin-bottom: 2em !important; }";
+      document.head.append(spacing);
+      const first = card(p, 0);
+      const original = first.title.textContent;
+      first.title.textContent =
+        "A new generation of physician-engineers begins at ASU and reshapes how medicine is taught";
+      try {
+        await waitFor(() =>
+          all().forEach(c => {
+            expect(box(c.title).top).toBeGreaterThanOrEqual(
+              box(c.arrow).bottom
+            );
+            expect(box(c.sub).bottom).toBeLessThanOrEqual(
+              box(c.element).bottom + 0.5
+            );
+          })
+        );
+      } finally {
+        spacing.remove();
+        first.title.textContent = original;
+      }
+    } finally {
+      await emulateTouchInput(false);
+    }
+    // every subhead stays in the accessibility tree at every width
+    all().forEach((c, index) => {
+      expect(style(c.sub).display).not.toBe("none");
+      expect(c.element.textContent).toContain(STORIES[index].sub);
+    });
   },
 };
 
