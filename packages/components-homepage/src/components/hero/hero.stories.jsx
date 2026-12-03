@@ -26,6 +26,7 @@ import {
   walkRules,
 } from "./hero-helpers.jsx";
 import * as entry from "../../js/index.js";
+import { emulateTouchInput } from "../reimagine/reimagine-helpers.jsx";
 
 export default {
   title: "Homepage/Hero",
@@ -39,7 +40,7 @@ export default {
     docs: {
       description: {
         component:
-          "Homepage hero: a full-width muted video banner with the page's only `h1`, a circled-arrow link inside it (only the arrow links; its \"Find out more\" label widens on hover and keyboard focus), one paragraph and the foundations' pause/play control. Phones and tablets (900px and under) get no video: Gray 1 or the poster; from 768px the outlined arrow stays, below 768px a gold \"Find out more\" button sits under the copy. The video has no `src`, `autoplay` or `loop` in the markup: `initHero` attaches `data-src` above 900px only (and detaches it when the viewport shrinks), `initVideoControls` plays it (three plays, paused out of view and in a hidden tab, a visitor's pause sticks, no autoplay under reduced motion or without a poster). The control is `hidden` until a source is attached. Height: window minus header minus a 96px peek, between 560 and 1080px (`--hp-hero-header-height` is set by the page; Storybook has no header, so the defaults are the prototype's 147px / 69px). An empty `.hp-hero__assistant` mount and a narrower copy column at 1180px and under leave room for the separate AI assistant ring. `href`, poster and `data-src` are placeholders: `#hero-find-out-more`, a still from the live clip as the poster and an example URL (no media is committed or requested; these stories fake `src`, `play()` and `IntersectionObserver`). Each rendered copy needs a unique video id.",
+          "Homepage hero: a full-width muted video banner with the page's only `h1`, a circled-arrow link inside it (only the arrow links; its \"Find out more\" label widens on hover and keyboard focus; DACW-812: on touch screens (no hover) from 768px it shows at rest in the outlined pill), one paragraph and the foundations' pause/play control. Phones and tablets (900px and under) get no video: Gray 1 or the poster; from 768px the outlined arrow stays, below 768px a gold \"Find out more\" button sits under the copy. The video has no `src`, `autoplay` or `loop` in the markup: `initHero` attaches `data-src` above 900px only (and detaches it when the viewport shrinks), `initVideoControls` plays it (three plays, paused out of view and in a hidden tab, a visitor's pause sticks, no autoplay under reduced motion or without a poster). The control is `hidden` until a source is attached. Height: window minus header minus a 96px peek, between 560 and 1080px (`--hp-hero-header-height` is set by the page; Storybook has no header, so the defaults are the prototype's 147px / 69px). An empty `.hp-hero__assistant` mount and a narrower copy column at 1180px and under leave room for the separate AI assistant ring. `href`, poster and `data-src` are placeholders: `#hero-find-out-more`, a still from the live clip as the poster and an example URL (no media is committed or requested; these stories fake `src`, `play()` and `IntersectionObserver`). Each rendered copy needs a unique video id.",
       },
     },
   },
@@ -532,6 +533,70 @@ export const Tablet768 = {
       outlined: true,
     });
     await expect(getComputedStyle(p.text).marginTop).toBe("16px");
+  },
+};
+
+// DACW-812 (Brand 2026-12-02): touch screens have no hover to reveal "Find out more", so from 768px it shows at rest,
+// in flow (the headline wraps around it, nothing overflows the copy); laptops and desktops with a mouse keep the
+// circle at rest and the hover/focus widening.
+export const TouchLabel = {
+  name: "DACW-812: Find out more at rest on touch",
+  tags: ["!dev"],
+  globals: viewport(1024),
+  render: () => <Harness html={heroHtml({ id: "hero-touch" })} />,
+  play: async ({ canvasElement }) => {
+    const p = await find(canvasElement, "hero-touch");
+    // a mouse: unchanged
+    for (const width of [1024, 1280]) {
+      await resizeViewport(width, 800);
+      await expectArrowRest(p);
+    }
+    await emulateTouchInput(true);
+    try {
+      for (const [width, height] of [
+        [768, 1024],
+        [1024, 768],
+        [1180, 820],
+        [1366, 1024],
+      ]) {
+        await resizeViewport(width, height);
+        await waitFor(() =>
+          expect(getComputedStyle(p.label).opacity).toBe("1")
+        );
+        const label = box(p.label);
+        // the words are readable: a full line of 16px bold text, not clipped
+        await expect(label.width).toBeGreaterThan(80);
+        await expect(p.label.scrollWidth).toBeLessThanOrEqual(
+          Math.ceil(label.width)
+        );
+        await expect(getComputedStyle(p.label).fontSize).toBe("16px");
+        // the outlined pill at rest: gold words and border, no fill; the link's box is the pill (in flow)
+        const pill = getComputedStyle(p.pill);
+        await expect(pill.color).toBe(GOLD);
+        await expect(pill.borderTopColor).toBe(GOLD);
+        await expect(pill.backgroundColor).toBe("rgba(0, 0, 0, 0)");
+        await near(box(p.arrow).width, box(p.pill).width, 1);
+        await near(box(p.pill).height, 32, 0.5);
+        // inside the copy column and the window
+        await expect(box(p.pill).right).toBeLessThanOrEqual(
+          box(p.copy).right + 0.5
+        );
+        await expect(box(p.pill).right).toBeLessThanOrEqual(innerWidth);
+        // the phone button stays hidden from 768
+        await expect(getComputedStyle(p.cta).display).toBe("none");
+      }
+      // keyboard focus on a touch screen still fills the pill gold with the dark words
+      await userEvent.keyboard("{Escape}");
+      p.arrow.focus({ focusVisible: true });
+      await waitFor(() =>
+        expect(getComputedStyle(p.pill).backgroundColor).toBe(GOLD)
+      );
+      await expect(getComputedStyle(p.pill).color).toBe(GRAY_1);
+      await expect(p.arrow.matches(":focus-visible")).toBe(true);
+      p.arrow.blur();
+    } finally {
+      await emulateTouchInput(false);
+    }
   },
 };
 

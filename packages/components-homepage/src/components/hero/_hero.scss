@@ -202,6 +202,26 @@ $hp-hero-header-break: 1080px; // The prototype switches to its compact header a
   }
 }
 
+// DACW-812 (Brand 2026-12-02): a touch screen has no hover to reveal the label, so from 768px (below it the gold button
+// is used) the words show at rest in the outlined pill. The pill is in flow here, so the headline wraps around it and
+// nothing overflows the copy (no hover means no widening to keep from reflowing). Laptops with a mouse are unchanged.
+@media (hover: none) and (min-width: 768px) {
+  .hp-hero .hp-hero__arrow {
+    width: auto;
+  }
+
+  .hp-hero .hp-hero__arrow-pill {
+    position: relative;
+    padding: 0 14px;
+  }
+
+  .hp-hero .hp-hero__arrow-label {
+    max-width: none;
+    margin-right: $uds-size-spacing-1;
+    opacity: 1;
+  }
+}
+
 // The label widening is movement: it animates only for visitors without a reduced-motion preference.
 @media (prefers-reduced-motion: no-preference) {
   .hp-hero__arrow-pill {

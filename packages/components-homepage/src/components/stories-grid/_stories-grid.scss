@@ -235,6 +235,7 @@ $hp-stories-scrim-rest-scale: 0.5;
     @media (max-width: $hp-phone-max) {
       align-self: stretch;
       aspect-ratio: 32 / 37;
+      min-height: min-content; // DACW-810: a card grows (and its row with it) to fit its shown subhead
     }
   }
 }
@@ -249,6 +250,11 @@ $hp-stories-scrim-rest-scale: 0.5;
   background: $asu-gray-1;
   color: $uds-color-base-white;
   text-decoration: none;
+
+  // DACW-810: overflow: hidden would hide the text's height from the cell; this lets the cell grow to fit it.
+  @media (max-width: $hp-phone-max) {
+    min-height: min-content;
+  }
 }
 
 // The theme turns visited links dark maroon; the card text never changes colour.
@@ -326,6 +332,14 @@ $hp-stories-scrim-rest-scale: 0.5;
   @media #{$hp-stories-compact} {
     padding: $uds-size-spacing-2;
   }
+
+  // DACW-810: a tall title and subhead stop under the corner chip (its top + size + an 8px gap), never behind it, at
+  // every width (a shown subhead or a text-spacing override can make the text taller than the photo's free space).
+  padding-top: calc(56 * var(--hp-stories-u));
+
+  @media #{$hp-stories-compact} {
+    padding-top: calc(#{$uds-size-spacing-2} + 24px + #{$uds-size-spacing-1});
+  }
 }
 
 .hp-stories__title {
@@ -359,6 +373,13 @@ $hp-stories-scrim-rest-scale: 0.5;
   line-height: calc(24 * var(--hp-stories-u));
   opacity: 0;
   text-wrap: pretty;
+
+  // DACW-810: phones and the 4-across tablet range show it at rest, one step under the 16/20 title.
+  // TODO: confirm with design - Figma 375/768 draw no subhead; 14/20 is UDS small with the title's line height.
+  @media #{$hp-stories-compact} {
+    font-size: $uds-size-font-small;
+    line-height: 20px;
+  }
 }
 
 // The revealed state: subhead open, the whole photo darkened, a gap under the title.
@@ -408,45 +429,20 @@ $hp-stories-scrim-rest-scale: 0.5;
   }
 }
 
-// Nothing to hover (tablets, phones, touch screens of any width): the subhead is always shown and the
-// scrim covers the photo.
+// Nothing to hover (tablets, phones, touch screens of any width) or a narrow window (also a desktop zoomed to 400%): the
+// subhead is always shown and the scrim covers the photo (DACW-810).
 @media (hover: none), (max-width: $hp-phone-max) {
   .hp-stories__card {
     @include hp-stories-revealed;
   }
 }
 
-// A subhead that is not shown stays in the accessibility tree (clipped, never display: none), so a link's
-// name does not change with the width.
-@mixin hp-stories-sub-hidden {
-  .hp-stories__title {
-    margin-bottom: 0;
-  }
-
-  .hp-stories__sub {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    margin: -1px;
-    overflow: hidden;
-    clip: rect(0, 0, 0, 0);
-    white-space: nowrap;
-  }
-}
-
-// The promo's baked-in quote crowds its headline on a short card: its subhead stays out of sight at <= 900.
-@media (max-width: $hp-phone-max) {
-  .hp-stories .hp-stories__card.hp-stories__card--promo {
-    @include hp-stories-sub-hidden;
-  }
-}
-
-// Phones (Figma 375): no card shows a subhead; the promo's artwork sits whole on its gold.
+// DACW-810 (WCAG 1.4.10, and touch and Voice Control users who cannot hover): every subhead, the promo's included, is
+// shown at rest at 900px and under and on touch screens (the rule above). Figma 375/768 drew none. We told Brand
+// (2026-12-02) we would show it there; she declined showing it at rest at every width.
+// TODO: confirm with Brand - the 14/20 size on phones and tablets, and the promo's text over its quote art.
+// Phones: the promo's artwork sits whole on its gold.
 @media #{$hp-stories-compact} {
-  .hp-stories .hp-stories__card {
-    @include hp-stories-sub-hidden;
-  }
-
   .hp-stories .hp-stories__card--promo {
     background: $uds-color-brand-gold;
 
