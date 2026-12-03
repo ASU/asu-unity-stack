@@ -56,7 +56,8 @@ export default defineConfig({
     },
     rollupOptions: {
       input: LOCATION,
-      external: [...Object.keys(pkg.peerDependencies)],
+      // Subpaths (react-dom/client) must be external too, or React DOM gets bundled.
+      external: [...Object.keys(pkg.peerDependencies), /^react-dom\//],
       output: {
         globals: {
           "react": "React",

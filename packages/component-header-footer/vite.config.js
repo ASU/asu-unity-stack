@@ -14,11 +14,13 @@ export default defineConfig({
     },
     rollupOptions: {
       input: resolve(__dirname, "src/index.js"),
-      external: [...Object.keys(pkg.peerDependencies)],
+      // Subpaths (react-dom/client) must be external too, or React DOM gets bundled.
+      external: [...Object.keys(pkg.peerDependencies), /^react-dom\//],
       output: {
         globals: {
           "react": "React",
           "react-dom": "ReactDOM",
+          "react-dom/client": "ReactDOM",
         },
       },
     },
