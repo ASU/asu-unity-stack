@@ -140,7 +140,7 @@ const AccordionView = ({ programs, actionUrls }) => {
 
   return (
     <WrapperSection data-testid="accordion-view">
-      <Accordion cards={cards} />
+      <Accordion cards={cards} openedCard={null} />
     </WrapperSection>
   );
 };
