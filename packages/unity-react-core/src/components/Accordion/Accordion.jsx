@@ -1,6 +1,6 @@
 // @ts-nocheck
 import PropTypes from "prop-types";
-import React, { useId, useRef, useState } from "react";
+import React, { useId, useRef, useState, useEffect } from "react";
 
 import { adjustShrinkingElementIfAboveViewport } from "@asu/shared";
 import { accordionCardPropTypes } from "../../core/models/shared-prop-types";
@@ -29,6 +29,11 @@ const Accordion = ({ cards, openedCard }) => {
   const [currentOpenCard, setCurrentOpenCard] = useState(openedCard);
   const parentId = `accordion-${useId()}`;
   const cardsRef = useRef(/** @type { HTMLDivElement[]} */ []);
+
+  useEffect(() => {
+    // reset what cards are opened if the cards data changes
+    setCurrentOpenCard(openedCard);
+  }, [cards]);
 
   const toggleCard = (event, card) => {
     event.preventDefault();
