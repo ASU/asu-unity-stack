@@ -1,3 +1,10 @@
+# [@asu/component-events-v3.2.4](https://github.com/asu/asu-unity-stack/compare/@asu/component-events-v3.2.3...@asu/component-events-v3.2.4) (2026-12-08)
+
+
+### Bug Fixes
+
+* **component-events:** externalize react-dom subpaths so React DOM is not bundled ([6612eb8](https://github.com/asu/asu-unity-stack/commit/6612eb86e429e1173babeeb4ffa21023c9f1d1f9))
+
 # [@asu/component-events-v3.2.3](https://github.com/asu/asu-unity-stack/compare/@asu/component-events-v3.2.2...@asu/component-events-v3.2.3) (2026-11-20)
 
 
