@@ -1,3 +1,10 @@
+# [@asu/component-header-footer-v1.7.2](https://github.com/asu/asu-unity-stack/compare/@asu/component-header-footer-v1.7.1...@asu/component-header-footer-v1.7.2) (2026-12-08)
+
+
+### Bug Fixes
+
+* **component-header-footer:** externalize react-dom subpaths so React DOM is not bundled ([61de244](https://github.com/asu/asu-unity-stack/commit/61de2441027d029157cd2480280c7d86b18cbef4))
+
 # [@asu/component-header-footer-v1.7.1](https://github.com/asu/asu-unity-stack/compare/@asu/component-header-footer-v1.7.0...@asu/component-header-footer-v1.7.1) (2026-12-03)
 
 
