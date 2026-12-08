@@ -1,3 +1,10 @@
+# [@asu/app-webdir-ui-v5.0.22](https://github.com/asu/asu-unity-stack/compare/@asu/app-webdir-ui-v5.0.21...@asu/app-webdir-ui-v5.0.22) (2026-12-08)
+
+
+### Bug Fixes
+
+* **app-webdir-ui:** externalize react-dom subpaths so React DOM is not bundled ([08446a3](https://github.com/asu/asu-unity-stack/commit/08446a3598a08ab0e3714608651d868e7ebb3413))
+
 # [@asu/app-webdir-ui-v5.0.21](https://github.com/asu/asu-unity-stack/compare/@asu/app-webdir-ui-v5.0.20...@asu/app-webdir-ui-v5.0.21) (2026-11-20)
 
 
