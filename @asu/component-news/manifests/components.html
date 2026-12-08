@@ -626,7 +626,7 @@
 <main>
   <div class="wrap">
     <div class="note info" style="margin-bottom: 16px;">
-            <strong>Tip:</strong> You are using <code>react-docgen</code> (the default). Generation took <strong>1.3s</strong>. For higher quality prop types, consider switching to <code>react-docgen-typescript</code> in your <code>main.ts</code>:
+            <strong>Tip:</strong> You are using <code>react-docgen</code> (the default). Generation took <strong>0.9s</strong>. For higher quality prop types, consider switching to <code>react-docgen-typescript</code> in your <code>main.ts</code>:
             <pre><code>typescript: {
   reactDocgen: 'react-docgen-typescript',
 }</code></pre>
@@ -693,19 +693,19 @@
             <pre><code>Props:</code></pre>
             <pre><code>children?: element
 
-ctaButton?: p.shape({
-  color: p.oneOf([&quot;gold&quot;, &quot;maroon&quot;, &quot;gray&quot;, &quot;dark&quot;]),
-  text: p.string
+ctaButton?: a.shape({
+  color: a.oneOf([&quot;gold&quot;, &quot;maroon&quot;, &quot;gray&quot;, &quot;dark&quot;]),
+  text: a.string
 })
 
-dataSource?: p.shape({
-  url: p.string,
-  filters: p.string
+dataSource?: a.shape({
+  url: a.string,
+  filters: a.string
 })
 
-header?: p.shape({
-  color: p.oneOf([&quot;white&quot;, &quot;dark&quot;]),
-  text: p.string
+header?: a.shape({
+  color: a.oneOf([&quot;white&quot;, &quot;dark&quot;]),
+  text: a.string
 })
 
 maxItems?: number</code></pre>
@@ -893,27 +893,27 @@ maxItems?: number</code></pre>
             </div>
             <pre><code>Component: src/components/CardGridNews/index.jsx::CardGridNews</code></pre>
             <pre><code>Props:</code></pre>
-            <pre><code>cardButton?: p.shape({
-  color: p.oneOf([&quot;gold&quot;, &quot;maroon&quot;, &quot;gray&quot;, &quot;dark&quot;]),
-  text: p.string,
-  size: p.string
+            <pre><code>cardButton?: a.shape({
+  color: a.oneOf([&quot;gold&quot;, &quot;maroon&quot;, &quot;gray&quot;, &quot;dark&quot;]),
+  text: a.string,
+  size: a.string
 })
 
 children?: element
 
-ctaButton?: p.shape({
-  color: p.oneOf([&quot;gold&quot;, &quot;maroon&quot;, &quot;gray&quot;, &quot;dark&quot;]),
-  text: p.string
+ctaButton?: a.shape({
+  color: a.oneOf([&quot;gold&quot;, &quot;maroon&quot;, &quot;gray&quot;, &quot;dark&quot;]),
+  text: a.string
 })
 
-dataSource?: p.shape({
-  url: p.string,
-  filters: p.string
+dataSource?: a.shape({
+  url: a.string,
+  filters: a.string
 })
 
-header?: p.shape({
-  color: p.oneOf([&quot;white&quot;, &quot;dark&quot;]),
-  text: p.string
+header?: a.shape({
+  color: a.oneOf([&quot;white&quot;, &quot;dark&quot;]),
+  text: a.string
 })
 
 hideTags?: enum = true
@@ -1105,25 +1105,25 @@ maxItems?: number</code></pre>
             <pre><code>Props:</code></pre>
             <pre><code>children?: element
 
-ctaButton?: p.shape({
-  color: p.oneOf([&quot;gold&quot;, &quot;maroon&quot;, &quot;gray&quot;, &quot;dark&quot;]),
-  text: p.string
+ctaButton?: a.shape({
+  color: a.oneOf([&quot;gold&quot;, &quot;maroon&quot;, &quot;gray&quot;, &quot;dark&quot;]),
+  text: a.string
 })
 
-dataSource?: p.shape({
-  url: p.string,
-  filters: p.string
+dataSource?: a.shape({
+  url: a.string,
+  filters: a.string
 })
 
-feedCardButtonShape?: p.shape({
-  color: p.oneOf([&quot;gold&quot;, &quot;maroon&quot;, &quot;gray&quot;, &quot;dark&quot;]),
-  text: p.string,
-  size: p.string
+feedCardButtonShape?: a.shape({
+  color: a.oneOf([&quot;gold&quot;, &quot;maroon&quot;, &quot;gray&quot;, &quot;dark&quot;]),
+  text: a.string,
+  size: a.string
 })
 
-header?: p.shape({
-  color: p.oneOf([&quot;white&quot;, &quot;dark&quot;]),
-  text: p.string
+header?: a.shape({
+  color: a.oneOf([&quot;white&quot;, &quot;dark&quot;]),
+  text: a.string
 })
 
 hideTags?: enum = true

@@ -23,7 +23,7 @@
             "description": "",
             "type": {
               "name": "custom",
-              "raw": "p.shape({\n  color: p.oneOf([\"white\", \"dark\"]),\n  text: p.string\n})"
+              "raw": "a.shape({\n  color: a.oneOf([\"white\", \"dark\"]),\n  text: a.string\n})"
             },
             "required": false
           },
@@ -31,7 +31,7 @@
             "description": "",
             "type": {
               "name": "custom",
-              "raw": "p.shape({\n  color: p.oneOf([\"gold\", \"maroon\", \"gray\", \"dark\"]),\n  text: p.string\n})"
+              "raw": "a.shape({\n  color: a.oneOf([\"gold\", \"maroon\", \"gray\", \"dark\"]),\n  text: a.string\n})"
             },
             "required": false
           },
@@ -39,7 +39,7 @@
             "description": "",
             "type": {
               "name": "custom",
-              "raw": "p.shape({\n  url: p.string,\n  filters: p.string\n})"
+              "raw": "a.shape({\n  url: a.string,\n  filters: a.string\n})"
             },
             "required": false
           },
@@ -144,7 +144,7 @@
             "description": "",
             "type": {
               "name": "custom",
-              "raw": "p.shape({\n  color: p.oneOf([\"white\", \"dark\"]),\n  text: p.string\n})"
+              "raw": "a.shape({\n  color: a.oneOf([\"white\", \"dark\"]),\n  text: a.string\n})"
             },
             "required": false
           },
@@ -152,7 +152,7 @@
             "description": "",
             "type": {
               "name": "custom",
-              "raw": "p.shape({\n  color: p.oneOf([\"gold\", \"maroon\", \"gray\", \"dark\"]),\n  text: p.string\n})"
+              "raw": "a.shape({\n  color: a.oneOf([\"gold\", \"maroon\", \"gray\", \"dark\"]),\n  text: a.string\n})"
             },
             "required": false
           },
@@ -160,7 +160,7 @@
             "description": "",
             "type": {
               "name": "custom",
-              "raw": "p.shape({\n  url: p.string,\n  filters: p.string\n})"
+              "raw": "a.shape({\n  url: a.string,\n  filters: a.string\n})"
             },
             "required": false
           },
@@ -182,7 +182,7 @@
             "description": "",
             "type": {
               "name": "custom",
-              "raw": "p.shape({\n  color: p.oneOf([\"gold\", \"maroon\", \"gray\", \"dark\"]),\n  text: p.string,\n  size: p.string\n})"
+              "raw": "a.shape({\n  color: a.oneOf([\"gold\", \"maroon\", \"gray\", \"dark\"]),\n  text: a.string,\n  size: a.string\n})"
             },
             "required": false
           }
@@ -273,7 +273,7 @@
             "description": "",
             "type": {
               "name": "custom",
-              "raw": "p.shape({\n  color: p.oneOf([\"white\", \"dark\"]),\n  text: p.string\n})"
+              "raw": "a.shape({\n  color: a.oneOf([\"white\", \"dark\"]),\n  text: a.string\n})"
             },
             "required": false
           },
@@ -281,7 +281,7 @@
             "description": "",
             "type": {
               "name": "custom",
-              "raw": "p.shape({\n  color: p.oneOf([\"gold\", \"maroon\", \"gray\", \"dark\"]),\n  text: p.string\n})"
+              "raw": "a.shape({\n  color: a.oneOf([\"gold\", \"maroon\", \"gray\", \"dark\"]),\n  text: a.string\n})"
             },
             "required": false
           },
@@ -289,7 +289,7 @@
             "description": "",
             "type": {
               "name": "custom",
-              "raw": "p.shape({\n  url: p.string,\n  filters: p.string\n})"
+              "raw": "a.shape({\n  url: a.string,\n  filters: a.string\n})"
             },
             "required": false
           },
@@ -311,7 +311,7 @@
             "description": "",
             "type": {
               "name": "custom",
-              "raw": "p.shape({\n  color: p.oneOf([\"gold\", \"maroon\", \"gray\", \"dark\"]),\n  text: p.string,\n  size: p.string\n})"
+              "raw": "a.shape({\n  color: a.oneOf([\"gold\", \"maroon\", \"gray\", \"dark\"]),\n  text: a.string,\n  size: a.string\n})"
             },
             "required": false
           }
@@ -354,6 +354,6 @@
   },
   "meta": {
     "docgen": "react-docgen",
-    "durationMs": 1300
+    "durationMs": 917
   }
 }

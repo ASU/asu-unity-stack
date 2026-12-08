@@ -171,24 +171,24 @@
                 },
                 "image": {
                   "name": "custom",
-                  "raw": "E1",
+                  "raw": "nl",
                   "required": false
                 },
                 "title": {
                   "name": "custom",
-                  "raw": "jf",
+                  "raw": "Wr",
                   "required": false
                 },
                 "subTitle": {
                   "name": "custom",
-                  "raw": "jf",
+                  "raw": "Wr",
                   "required": false
                 },
                 "contents": {
                   "name": "arrayOf",
                   "value": {
                     "name": "custom",
-                    "raw": "jf"
+                    "raw": "Wr"
                   },
                   "required": false
                 },
@@ -597,24 +597,24 @@
                 },
                 "image": {
                   "name": "custom",
-                  "raw": "E1",
+                  "raw": "nl",
                   "required": false
                 },
                 "title": {
                   "name": "custom",
-                  "raw": "jf",
+                  "raw": "Wr",
                   "required": false
                 },
                 "subTitle": {
                   "name": "custom",
-                  "raw": "jf",
+                  "raw": "Wr",
                   "required": false
                 },
                 "contents": {
                   "name": "arrayOf",
                   "value": {
                     "name": "custom",
-                    "raw": "jf"
+                    "raw": "Wr"
                   },
                   "required": false
                 },
@@ -866,6 +866,6 @@
   },
   "meta": {
     "docgen": "react-docgen",
-    "durationMs": 763
+    "durationMs": 523
   }
 }
