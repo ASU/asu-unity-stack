@@ -1,3 +1,10 @@
+# [@asu/component-news-v4.2.5](https://github.com/asu/asu-unity-stack/compare/@asu/component-news-v4.2.4...@asu/component-news-v4.2.5) (2026-12-08)
+
+
+### Bug Fixes
+
+* **component-news:** externalize react-dom subpaths so React DOM is not bundled ([817f9e6](https://github.com/asu/asu-unity-stack/commit/817f9e6a26fc21d5fb70aa189c8af7b7c80a76e1))
+
 # [@asu/component-news-v4.2.4](https://github.com/asu/asu-unity-stack/compare/@asu/component-news-v4.2.3...@asu/component-news-v4.2.4) (2026-11-20)
 
 
