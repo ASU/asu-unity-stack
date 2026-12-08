@@ -1,3 +1,10 @@
+# [@asu/app-rfi-v3.10.6](https://github.com/asu/asu-unity-stack/compare/@asu/app-rfi-v3.10.5...@asu/app-rfi-v3.10.6) (2026-12-08)
+
+
+### Bug Fixes
+
+* **app-rfi:** externalize react-dom subpaths so React DOM is not bundled ([ae8d2d4](https://github.com/asu/asu-unity-stack/commit/ae8d2d43875bd24a13dc4d5effcd519ef9c5ee44))
+
 # [@asu/app-rfi-v3.10.5](https://github.com/asu/asu-unity-stack/compare/@asu/app-rfi-v3.10.4...@asu/app-rfi-v3.10.5) (2026-11-20)
 
 
