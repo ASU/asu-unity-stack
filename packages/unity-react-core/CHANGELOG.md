@@ -1,3 +1,10 @@
+# [@asu/unity-react-core-v2.5.5](https://github.com/ASU/asu-unity-stack/compare/@asu/unity-react-core-v2.5.4...@asu/unity-react-core-v2.5.5) (2026-12-08)
+
+
+### Bug Fixes
+
+* **unity-react-core:** externalize react-dom subpaths so React DOM is not bundled ([f3021fc](https://github.com/ASU/asu-unity-stack/commit/f3021fc902dd3128514ef649527b3c7206fb9cdd))
+
 # [@asu/unity-react-core-v2.5.4](https://github.com/ASU/asu-unity-stack/compare/@asu/unity-react-core-v2.5.3...@asu/unity-react-core-v2.5.4) (2026-11-20)
 
 
