@@ -1,3 +1,10 @@
+# [@asu/app-degree-pages-v3.2.7](https://github.com/asu/asu-unity-stack/compare/@asu/app-degree-pages-v3.2.6...@asu/app-degree-pages-v3.2.7) (2026-12-08)
+
+
+### Bug Fixes
+
+* **app-degree-pages:** externalize react-dom subpaths so React DOM is not bundled ([8d7d746](https://github.com/asu/asu-unity-stack/commit/8d7d746b1726bc503ea3383025e1a7cb80884508))
+
 # [@asu/app-degree-pages-v3.2.6](https://github.com/asu/asu-unity-stack/compare/@asu/app-degree-pages-v3.2.5...@asu/app-degree-pages-v3.2.6) (2026-11-20)
 
 
