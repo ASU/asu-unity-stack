@@ -1,50 +1,26 @@
 ---
-inclusion: always
+inclusion: manual
 ---
 
 # Unity Stage — Adversarial Pipeline Steering
 
-This repo runs **Stage A** of the two-stage Unity → Webspark pipeline. The goal
-is a **PR-ready** Unity component; a human opens the PR. Foundry pattern:
-orchestrator → architect → coder → reviewer, model-diverse, one approval gate.
+> **Scope:** This steering governs **Stage A** of the two-stage Unity → Webspark adversarial pipeline (`acp-orchestrator` → `acp-architect` → `acp-coder` → `acp-reviewer` → `acp-visual`). For everyday coding outside the full pipeline, follow root [`/AGENTS.md`](../../AGENTS.md) directly without creating `.pipeline/` artifacts.
 
-## Flow (orchestrator)
+## Flow (`acp-orchestrator`)
 
-1. **INTAKE** — use the `jira-figma-intake` skill. A **component name is always
-   required**; a Jira key, a Figma URL, and/or screenshots in `.intake/` are
-   optional. Produce `.pipeline/intake-brief.md` and confirm with the user.
-2. **PLAN [approval gate]** — architect uses `office-hours` + `architecture-lock`
-   and MUST consult the ASU skills: `unity-components` (framework),
-   `asu-design-a11y` (design), `asu-brand` (brand). Name them and their
-   validators in `.pipeline/design-doc.md`. **Wait for human approval.**
-3. **IMPLEMENT** — coder uses `tdd-red-green`; follows `unity-components`
-   (TS-first in `unity-react-core`, tokens from `_custom-asu-variables.scss`,
-   HTML-parity, GA preservation). Writes `.pipeline/impl-report.md`.
-4. **REVIEW** — reviewer runs the 3-phase review; then invoke **acp-visual** for
-   visual fidelity vs `.intake/` images and the Figma frame
-   (`.pipeline/visual-report.md`). Loop coder↔reviewer up to 3 cycles.
-5. **GATE + HANDOFF** — use `unity-handoff-out`: enforce build+lint,
-   `run-story-tests` (interaction+a11y), HTML-parity, and `VISUAL_PASS`; then
-   write `../handoff/<anchor>/{handoff.json,markup.html}` and validate it with
-   `.kiro/scripts/validate-handoff.sh`.
-6. **RETAIN** — the ephemeral `.pipeline/` reports are not committed. Preserve
-   them: run
-   `.kiro/scripts/archive-reports.sh --slug <slug> [--jira <KEY>] --stage unity`.
-   It copies the reports to `.pipeline/archive/<slug>-<UTC>/` (persists locally,
-   git-ignored, never overwritten) and — when a Jira key exists — attaches them
-   and posts a summary comment to the ticket via the Jira v3 REST API.
+1. **INTAKE (Phase 0)** — Use the `jira-figma-intake` skill. A **component name is always required**; a Jira key, Figma URL, and/or screenshots in `.intake/` are optional. Produce `.pipeline/intake-brief.md` and confirm with the user.
+2. **PLAN [HITL approval gate] (Phase 1)** — `acp-architect` uses `office-hours` (asks clarifying questions) + `architecture-lock` and MUST consult the shared ASU skills (`unity-components`, `asu-design-a11y`, `asu-brand`) and root `/AGENTS.md`. Writes `.pipeline/design-doc.md`. **Wait for explicit human approval.**
+3. **IMPLEMENT (Phase 2)** — `acp-coder` uses `tdd-red-green` and follows `/AGENTS.md` + `unity-components` (TS-first in `unity-react-core`, tokens from `_custom-asu-variables.scss`, first-render HTML parity, Catharsis-safe JSDoc, GA preservation). Writes `.pipeline/impl-report.md`.
+4. **REVIEW (Phase 3)** — `acp-reviewer` runs the 4-section review (`Spec Compliance`, `Adversarial Findings`, `QA Verification`, `Code Quality`) into `.pipeline/review-report.md`; then `acp-visual` checks visual fidelity against `.intake/` / Figma into `.pipeline/visual-report.md`. Loop `acp-coder` ↔ `acp-reviewer`/`acp-visual` (using `review-fix-loop`) up to 3 cycles.
+5. **GATE + HANDOFF (Phase 4)** — Enforce `yarn build` (and `CI=true yarn build` / `yarn docs` for JSDoc validation), `run-story-tests` (interaction + a11y), HTML-parity, and `VISUAL_PASS`. Use `unity-handoff-out` to write `../handoff/<anchor>/{handoff.json,markup.html}` and validate with `.kiro/scripts/validate-handoff.sh`.
+6. **RETAIN & DELIVER (Phase 5)** — Ephemeral `.pipeline/` reports are git-ignored. Archive them locally with `.kiro/scripts/archive-reports.sh --slug <slug> [--jira <KEY>] --stage unity` (require explicit user confirmation before posting external Jira REST comments/attachments), then present the final delivery summary.
 
 ## Environment
 
-Agents bring up what they need. Start the component's Storybook on demand
-(`cd packages/<pkg> && yarn storybook`) before `run-story-tests` or visual
-capture. MCP is project-local (`.kiro/settings/mcp.json`): Atlassian (read-only),
-Figma Dev Mode (`127.0.0.1:3845`), and the 8 Storybook servers.
+Start the component's Storybook on demand (`cd packages/<pkg> && yarn storybook`) before `run-story-tests` or visual capture. Shared Storybook MCP servers are defined in root `/.mcp.json` and `.kiro/settings/mcp.json` alongside optional Atlassian (read-only) and Figma Dev Mode (`127.0.0.1:3845`) servers.
 
-## Stop conditions (hard rules)
+## Stop Conditions (Hard Rules)
 
-- **Agents stop at a branch + conventional commits. Never open a PR, never push
-  to `dev`/`master`.** Conventional Commits required (`feat:`, `fix:`, `chore:`…).
-- Do not modify `component-header-footer` token assumptions (it is standalone).
-- Never hardcode colors/spacing/fonts that a Unity token already defines.
-- The reviewer and acp-visual never modify code — they report; the coder fixes.
+- Follow all repository rules and approval gates in [`/AGENTS.md`](../../AGENTS.md).
+- **Stop at a local branch + Conventional Commits.** Never open a PR or push to `dev`/`master` autonomously.
+- `acp-reviewer` and `acp-visual` are strictly read-only reviewers — they never modify source code; `acp-coder` applies fixes.

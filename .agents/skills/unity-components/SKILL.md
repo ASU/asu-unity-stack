@@ -93,7 +93,7 @@ This applies to shared `*-types.js` files even under `// @ts-check`.
 
 ## Validators (run before reporting done)
 
-- `yarn build` — builds packages (also runs lint **and the `docs` target**).
+- `yarn build` — builds packages in order (`unity-react-core` first) and runs `prebuild` lint. Note: root `postbuild` only runs the `docs` target (`jsdoc-to-markdown`) when `CI` is set, so run `CI=true yarn build` (or package `yarn docs`) to verify JSDoc types locally.
   `unity-react-core` builds first. Watch for `JSDOC_ERROR` from bad type syntax.
 - `yarn eslint` / `yarn stylelint` for the package.
 - `run-story-tests` (Storybook MCP) — interaction + a11y.

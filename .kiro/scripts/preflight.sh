@@ -64,9 +64,13 @@ if [ -f "$MCP_JSON" ]; then
     pass "mcp.json present and valid JSON ($MCP_JSON)"
     servers="$(jq -r '.mcpServers | keys[]' "$MCP_JSON" 2>/dev/null | tr '\n' ' ')"
     [ -n "$servers" ] && pass "mcp servers: $servers"
-    # Every $VAR referenced in mcp.json must be exported in the environment.
-    for var in $(grep -oE '\$[A-Z_][A-Z0-9_]+' "$MCP_JSON" | tr -d '$' | sort -u); do
-      check_env_required "$var" "referenced by $MCP_JSON"
+    # Check env vars referenced as $VAR or ${VAR} in mcp.json (optional for Jira/Confluence).
+    for var in $(grep -oE '\$\{?[A-Z_][A-Z0-9_]*\}?' "$MCP_JSON" | tr -d '${}' | sort -u); do
+      if [ -n "${!var:-}" ]; then
+        pass "env: $var is set"
+      else
+        warn "env: $var unset (optional unless using mcp-atlassian/Jira intake)"
+      fi
     done
   else
     fail "mcp.json present but INVALID JSON ($MCP_JSON)"
@@ -77,7 +81,11 @@ fi
 
 # ---- required env vars (stage-specific) -----------------------------------
 echo "-- required env"
-check_env_required JIRA_API_TOKEN "needed for Jira intake via mcp-atlassian"
+if [ -n "${JIRA_API_TOKEN:-}" ]; then
+  pass "env: JIRA_API_TOKEN is set"
+else
+  warn "env: JIRA_API_TOKEN unset — optional for local work; needed only for Jira intake/archive"
+fi
 if [ "$STAGE" = "unity" ]; then
   if [ -n "${GITHUB_AUTH_TOKEN:-}" ] || [ -f "$REPO_ROOT/.env.yarn" ]; then
     pass "Unity package auth: GITHUB_AUTH_TOKEN set or .env.yarn present"
