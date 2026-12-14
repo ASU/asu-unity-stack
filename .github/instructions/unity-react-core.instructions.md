@@ -3,6 +3,7 @@ applyTo: "**/unity-react-core/**"
 ---
 
 # Unity React Core — Copilot Agent Instructions
+> **Note:** Core policy is canonically defined in root [`/AGENTS.md`](../../AGENTS.md) and the `unity-components` skill. Keep rules aligned with `/AGENTS.md`.
 
 ## Package Overview
 
