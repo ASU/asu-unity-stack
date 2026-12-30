@@ -133,3 +133,6 @@ tests/__image_snapshots__/__diff_output__
 .pipeline/
 .intake/*
 !.intake/.gitkeep
+
+# mise local overrides
+mise.local.toml

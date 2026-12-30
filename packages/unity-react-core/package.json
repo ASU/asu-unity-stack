@@ -128,8 +128,5 @@
     "./dist/esm/components/*": {
       "import": "./dist/esm/components/*.js"
     }
-  },
-  "volta": {
-    "extends": "../../package.json"
   }
 }

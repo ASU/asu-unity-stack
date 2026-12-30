@@ -83,8 +83,5 @@
   },
   "peerDependencies": {
     "@fortawesome/fontawesome-free": "^5.15.3"
-  },
-  "volta": {
-    "extends": "../../package.json"
   }
 }

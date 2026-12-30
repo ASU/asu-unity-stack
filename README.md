@@ -17,8 +17,8 @@
   - [Setup Local Development Environment](#setup-local-development-environment)
     - [Installing and using Lerna](#installing-and-using-lerna)
     - [Install Node and Yarn](#install-node-and-yarn)
-      - [Installing Node engines](#installing-node-engines)
-      - [Installing Yarn](#installing-yarn)
+      - [Installing mise](#installing-mise)
+      - [Migrating from Volta](#migrating-from-volta)
       - [Local development](#local-development)
   - [Adding dependencies to a package](#adding-dependencies-to-a-package)
   - [Structure](#structure)
@@ -46,14 +46,10 @@
 
 ## Pre-requisites:
 
-- Node.js (v24.13.1 or higher)
-- Yarn (v4.4.0)
-
-This workflow uses Volta version 1.1.1. Install that version using
-```bash
-sh getvolta/getvolta.sh --version 1.1.1
-```
-- Verify that a yarnrc.yml file is not in your home folder or any parent directory. Yarn4+ will use that as default instead of the project's version of that file.
+- Node.js (v24.13.1)
+- Yarn (v4.17.0)
+- [mise](https://mise.jdx.dev/) (manages the pinned Node.js and Yarn versions defined in `mise.toml` — see [Install Node and Yarn](#install-node-and-yarn))
+- Verify that a `yarnrc.yml` file is not in your home folder or any parent directory. Yarn 4+ will use that as default instead of the project's version of that file.
 
 
 ## Consuming Unity packages in your separate project:
@@ -182,52 +178,57 @@ You need to set up your development environment before you can build Unity local
 
 **Note:** this project is a Yarn Workspaces monorepo. This means only the `yarn` utility is to be used to interact with this codebase. `npm` should never be used to install or update packages or to execute project scripts.
 
-The recommended method for setting up your local development environment is to use [Volta - Javascript Tool Manager](https://volta.sh/). Volta is designed to allow MacOS, Liux, and Windows users to easily install and use the correct version of Node, NPM, and Yarn for their projects. In addition to easily installing different versions of Node on your computer and switching between them when needed, this project has been configured to notify Volta what version of Node and Yarn is required to work on this project. This ensure all devs are using the same version of these tools, and preventing some subtle errors and development issues from occurring.
+The recommended method for setting up your local development environment is to use [mise](https://mise.jdx.dev/). `mise` allows macOS, Linux, and Windows users to install and automatically switch to the exact versions of Node.js and Yarn pinned for this repository in [`mise.toml`](./mise.toml), ensuring all developers run the same toolchain without manual version switching.
 
-Adhering to the standard Volta installation instructions would introduce a weakpoint in the Unity development toolchain, so rather than recommending you pipe to your system's bash command the result of cURLing a web-based script that could change at any time, we have captured a copy of the installer script, vetted it, and included it here, in the getvolta/ folder.
+#### Installing mise
 
-For MacOS, execute the following commands in your terminal to use our vetted copy of the installer. From the root of your checkout:
+To avoid piping remote scripts directly into a shell (`curl | sh`), install `mise` through a vetted package manager such as Homebrew (for other platforms, see the [official mise installation options](https://mise.jdx.dev/installing-mise.html)):
 
-```
-bash ./getvolta/getvolta.sh --version 1.1.1
-```
-
-When deemed necessary, we'll review newer versions of the installer from https://get.volta.sh/ and update our copy of getvolta.sh.
-
-For reference, the original Volta install instructions and references to the script can be found at [Getting Started](https://docs.volta.sh/guide/getting-started).
-
-You must then close and restart all open terminal sessions so the new Volta paths can take effect.
-
-#### Installing Node engines
-When you install a tool to your toolchain, you always choose a default version of that tool, which Volta will use unless you’re working within a project directory that has configured Volta to use a different version.
-
-For example, you can select your default version of node by installing a particular version:
-
-```
-volta install node@24.13.1
+```bash
+brew install mise
 ```
 
-You don't need to specify a precise version, in which case Volta will choose a suitable version to match your request:
-```
-volta install node@24
+Activate `mise` in your shell profile so it automatically switches tool versions when you enter this repository:
+
+```bash
+# zsh (macOS default)
+echo 'eval "$(mise activate zsh)"' >> ~/.zshrc
+source ~/.zshrc
+
+# bash
+echo 'eval "$(mise activate bash)"' >> ~/.bashrc
+source ~/.bashrc
 ```
 
-You can also specify latest—or even leave off the version entirely, and Volta will choose the latest LTS release:
-```
-volta install node
+From the root of your `asu-unity-stack` checkout, trust the repository configuration and install the pinned Node.js and Yarn versions:
+
+```bash
+mise trust
+mise install
 ```
 
-#### Installing Yarn
+Verify the active versions:
 
-Similarly, you can install versions of the npm and Yarn package managers with volta:
-```
-volta install yarn
+```bash
+node -v   # v24.13.1
+yarn -v   # 4.17.0
 ```
 
-and for other projects that use npm:
-```
-volta install npm
-```
+#### Migrating from Volta
+
+Volta is now unmaintained. If you previously used Volta for this repository, uninstall it before installing `mise` to avoid `PATH` conflicts:
+
+1. Remove the Volta directory:
+   ```bash
+   rm -rf ~/.volta
+   ```
+2. Remove any `VOLTA_HOME` lines from your shell profile (`~/.zshrc`, `~/.bashrc`, or `~/.bash_profile`):
+   ```bash
+   export VOLTA_HOME="$HOME/.volta"
+   export PATH="$VOLTA_HOME/bin:$PATH"
+   ```
+3. Close and reopen your terminal so the old `PATH` entries are cleared.
+4. Follow the [Installing mise](#installing-mise) steps above, then verify your build with `yarn install && yarn build`.
 
 #### Local development
 The easiest way to get started is to spin up storybook as a dev environment:

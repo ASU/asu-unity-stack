@@ -8,7 +8,7 @@ and `CONTRIBUTING.md` and the tool-specific docs linked under
 ## Project overview
 
 - **Lerna + Yarn Workspaces monorepo** containing ASU's design system packages.
-- Node `24.13.1` / Yarn `4.17.0` (pinned via Volta).
+- Node `24.13.1` / Yarn `4.17.0` (pinned via mise in `mise.toml`).
 - `dev` is the main branch for this repo.
 - Packages under `packages/`:
   - `unity-react-core` — foundational React component library; other packages

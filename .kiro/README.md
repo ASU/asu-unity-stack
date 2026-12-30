@@ -21,18 +21,9 @@ stage. Seeded once from `ddt-agent-skills-library-foundry` and owned here.
 
 ## One-time setup (per developer)
 
-1. **Tools**: Node + Yarn (Volta ok), `jq`, `gh`. Optional but recommended:
+1. **Tools**: Node + Yarn (pinned via `mise` in `mise.toml`), `jq`, `gh`. Optional but recommended:
    `agent-browser` (`npm i -g agent-browser && agent-browser install`) for the
    visual-diff step — falls back to `npx agent-browser`.
-   - **Volta caveat**: installing `agent-browser` globally under Volta can leave a
-     broken shim ("No such file or directory"), because Volta renames its staging
-     dir after postinstall and the absolute symlink breaks
-     (vercel-labs/agent-browser#324). Fix by relinking the platform binary:
-     ```bash
-     cd "$VOLTA_HOME/tools/image/packages/agent-browser/bin"
-     rm agent-browser && ln -s agent-browser-darwin-arm64 agent-browser  # match your platform binary
-     ```
-     or install with plain `npm` outside Volta, or just rely on `npx agent-browser`.
 2. **Env vars** (never commit secrets):
    ```bash
    export JIRA_API_TOKEN=...        # Jira/Confluence API token

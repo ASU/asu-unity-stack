@@ -101,9 +101,6 @@
     "webpack-filter-warnings-plugin": "^1.2.1",
     "webpack-merge": "^5.8.0"
   },
-  "volta": {
-    "extends": "../../package.json"
-  },
   "msw": {
     "workerDirectory": [
       "public"
