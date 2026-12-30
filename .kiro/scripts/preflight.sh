@@ -37,7 +37,7 @@ echo "==> Pipeline preflight  (repo: $REPO_ROOT, stage: $STAGE)"
 # ---- core tools (all stages) ----------------------------------------------
 echo "-- core tools"
 check_tool_required git  "install via xcode-select or brew"
-check_tool_required node "install Node via Volta/nvm/brew"
+check_tool_required node "install Node via mise/nvm/brew"
 check_tool_required npx  "ships with Node"
 check_tool_required jq   "brew install jq"
 check_tool_optional agent-browser "needed for visual-diff; falls back to 'npx agent-browser'"
@@ -46,7 +46,7 @@ check_tool_optional agent-browser "needed for visual-diff; falls back to 'npx ag
 echo "-- stage tools"
 case "$STAGE" in
   unity)
-    check_tool_required yarn "corepack enable / brew install yarn"
+    check_tool_required yarn "mise install / corepack enable / brew install yarn"
     check_tool_optional gh   "GitHub PRs are opened manually, but gh helps"
     ;;
   webspark)

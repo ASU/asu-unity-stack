@@ -38,9 +38,6 @@
     "vite-plugin-mkcert": "^1.16.0",
     "vite-plugin-virtual-mpa": "^1.12.1"
   },
-  "volta": {
-    "extends": "../../package.json"
-  },
   "msw": {
     "workerDirectory": [
       "public"
